@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `zensical` の最小要件を 0.1.1 から 0.1.2 へ引き上げ.
 - Bump minimum `types-pyyaml` requirement from 6.0.12.20261103 to 6.0.12.20261113.  
   `types-pyyaml` の最小要件を 6.0.12.20261103 から 6.0.12.20261113 へ引き上げ.
-- Bump the minimum requirement from 0.0.100 to 0.0.107.  
+- Bump the minimum `ty` requirement from 0.0.100 to 0.0.107.  
   `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
 - Update `j178/prek-action` from 3.1.0 to 3.1.1.  
   `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
