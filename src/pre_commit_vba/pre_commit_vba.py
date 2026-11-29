@@ -9,7 +9,7 @@ Extract VBA code from Excel workbooks, Word documents, and PowerPoint presentati
 # dependencies = [
 #   "pywin32>=312",
 #   "olefile>=0.47",
-#   "typer>=0.29.0",
+#   "typer>=0.29.2",
 # ]
 # ///
 import re
@@ -41,7 +41,7 @@ except ModuleNotFoundError:
 
     com_error = _ComError
 
-__version__ = "0.4.11"
+__version__ = "0.4.12"
 
 
 class WindowsOnlyImportError(RuntimeError):
