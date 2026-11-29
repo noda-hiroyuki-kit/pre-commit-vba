@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `typer` の最小要件を 0.29.0 から 0.29.2 へ引き上げ.
 - Raise the minimum `uv_build` requirement from 0.13.7 to 0.13.9.  
   `uv_build` の最小要件を 0.13.7 から 0.13.9 へ引き上げ.  
-- Bump minimum `ruff` requirement from 0.17.4 to 0.17.5.  
-  `ruff` の最小要件を 0.17.4 から 0.17.5 へ引き上げ.
+- Bump minimum `ruff` requirement from 0.17.4 to 0.17.6.  
+  `ruff` の最小要件を 0.17.4 から 0.17.6 へ引き上げ.
 - Bump minimum `tox` requirement from 4.67.13 to 4.67.15.  
   `tox` の最小要件を 4.67.13 から 4.67.15 へ引き上げ.
 - Bump minimum `tox-uv` requirement from 1.37.7 to 1.37.9.  
@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
 - Update `j178/prek-action` from 3.1.0 to 3.1.1.  
   `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
+- Update the cspell hook to v10.4.1.  
+  cspell hook を v10.4.1 へ更新.
 
 ## [0.4.11] - 2026-11-22
 
