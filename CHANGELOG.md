@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.12] - 2016-11-30
+## [0.4.12] - 2026-11-30
 
 ### Changed
 
@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tox-uv` の最小要件を 1.37.7 から 1.37.9 へ引き上げ.
 - Bump minimum `zensical` requirement from 0.1.1 to 0.1.2.  
   `zensical` の最小要件を 0.1.1 から 0.1.2 へ引き上げ.
-- Bump minimum `types-pyyaml` requirement from 6.0.12.20261103 to 6.0.12.2021113.  
+- Bump minimum `types-pyyaml` requirement from 6.0.12.20261103 to 6.0.12.20261113.  
   `types-pyyaml` の最小要件を 6.0.12.20261103 から 6.0.12.20261113 へ引き上げ.
 - Bump the minimum requirement from 0.0.100 to 0.0.107.  
   `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
