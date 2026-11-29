@@ -29,8 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
 - Update `j178/prek-action` from 3.1.0 to 3.1.1.  
   `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
-- Update the cspell hook to v10.4.1.  
-  cspell hook を v10.4.1 へ更新.
+- Update the cspell hook from v10.4.0 to v10.4.1.  
+  cspell hook を v10.4.0 から v10.4.1 へ更新.
 
 ## [0.4.11] - 2026-11-22
 
