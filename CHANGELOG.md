@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.12] - 2016-11-30
+
+### Changed
+
+- Raise the minimum `typer` requirement from 0.29.0 to 0.29.2.  
+  `typer` の最小要件を 0.29.0 から 0.29.2 へ引き上げ.
+- Raise the minimum `uv_build` requirement from 0.13.7 to 0.13.9.  
+  `uv_build` の最小要件を 0.13.7 から 0.13.9 へ引き上げ.  
+- Bump minimum `ruff` requirement from 0.17.4 to 0.17.5.  
+  `ruff` の最小要件を 0.17.4 から 0.17.5 へ引き上げ.
+- Bump minimum `tox` requirement from 4.67.13 to 4.67.15.  
+  `tox` の最小要件を 4.67.13 から 4.67.15 へ引き上げ.
+- Bump minimum `tox-uv` requirement from 1.37.7 to 1.37.9.  
+  `tox-uv` の最小要件を 1.37.7 から 1.37.9 へ引き上げ.
+- Bump minimum `zensical` requirement from 0.1.1 to 0.1.2.  
+  `zensical` の最小要件を 0.1.1 から 0.1.2 へ引き上げ.
+- Bump minimum `types-pyyaml` requirement from 6.0.12.20261103 to 6.0.12.2021113.  
+  `types-pyyaml` の最小要件を 6.0.12.20261103 から 6.0.12.20261113 へ引き上げ.
+- Bump the minimum requirement from 0.0.100 to 0.0.107.  
+  `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
+- Update `j178/prek-action` from 3.1.0 to 3.1.1.  
+  `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
+
 ## [0.4.11] - 2026-11-22
 
 ### Changed
@@ -597,7 +620,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...HEAD
+[0.4.12]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...v0.4.12
 [0.4.11]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.10...v0.4.11
 [0.4.10]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.9...v0.4.10
 [0.4.9]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.8...v0.4.9
