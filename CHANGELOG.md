@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
 - Update the cspell hook from v10.4.0 to v10.4.1.  
   cspell hook を v10.4.0 から v10.4.1 へ更新.
+- Update `astral-sh/setup-uv` from 10.3.3 to 10.4.0. ([#237])  
+  `astral-sh/setup-uv` を 10.3.3 から 10.4.0 へ更新.
 
 ## [0.4.11] - 2026-11-22
 
@@ -715,3 +717,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#208]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/208
 [#209]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/209
 [#211]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/211
+[#237]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/237
