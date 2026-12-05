@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update the `zizmor` hook from v1.32.0 to v1.33.1. ([#238])  
+  `zizmor` hook を v1.32.0 から v1.33.1 へ更新.
+- Update the `ty` hook from v0.0.107 to v0.0.109. ([#238])  
+  `ty` hook を v0.0.107 から v0.0.109 へ更新.
 - Bump minimum `pyyaml` requirement from 6.0.3 to 6.0.4. ([#239])  
   `pyyaml` の最小要件を 6.0.3 から 6.0.4 へ引き上げ.
 - Bump minimum `tox` requirement from 4.67.15 to 4.67.16. ([#239])  
@@ -731,4 +735,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#209]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/209
 [#211]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/211
 [#237]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/237
+[#238]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/238
 [#239]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/239

@@ -24,7 +24,7 @@ repos:
         entry: uv run scripts/pinact.py
         pass_filenames: false
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.32.0
+    rev: v1.33.1
     hooks:
       - id: zizmor
   - repo: builtin
@@ -54,7 +54,7 @@ repos:
       # Run the formatter.
       - id: ruff-format
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.107
+    rev: v0.0.109
     hooks:
       - id: ty
         args: [--locked]
