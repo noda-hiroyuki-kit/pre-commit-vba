@@ -361,15 +361,15 @@ dev = [
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "pytest-randomly", specifier = ">=5.1.0" },
     { name = "python-slugify", specifier = ">=9.1.3" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "termynal", specifier = ">=0.14.0" },
     { name = "tomli-w", specifier = ">=1.2.0" },
-    { name = "tox", specifier = ">=4.67.15" },
+    { name = "tox", specifier = ">=4.67.16" },
     { name = "tox-uv", specifier = ">=1.37.9" },
-    { name = "ty", specifier = ">=0.0.107" },
-    { name = "types-pyyaml", specifier = ">=6.0.12.20261113" },
-    { name = "zensical", specifier = ">=0.1.2" },
+    { name = "ty", specifier = ">=0.0.109" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
+    { name = "zensical", specifier = ">=0.1.3" },
 ]
 
 [[package]]
