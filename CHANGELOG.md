@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Bump minimum `pyyaml` requirement from 6.0.3 to 6.0.4. ([#239])  
+  `pyyaml` の最小要件を 6.0.3 から 6.0.4 へ引き上げ.
+- Bump minimum `tox` requirement from 4.67.15 to 4.67.16. ([#239])  
+  `tox` の最小要件を 4.67.15 から 4.67.16 へ引き上げ.
+- Bump minimum `zensical` requirement from 0.1.2 to 0.1.3. ([#239])  
+  `zensical` の最小要件を 0.1.2 から 0.1.3 へ引き上げ.
+- Bump minimum `types-pyyaml` requirement from 6.0.12.20261113 to 6.0.12.20261122. ([#239])  
+  `types-pyyaml` の最小要件を 6.0.12.20261113 から 6.0.12.20261122 へ引き上げ.
+- Bump the minimum `ty` requirement from 0.0.107 to 0.0.109. ([#239])  
+  `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
+
 ## [0.4.12] - 2026-11-30
 
 ### Changed
@@ -718,3 +731,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#209]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/209
 [#211]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/211
 [#237]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/237
+[#239]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/239
