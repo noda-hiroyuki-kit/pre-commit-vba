@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.13] - 2026-12-06
+
 ### Changed
 
 - Update the `zizmor` hook from v1.32.0 to v1.33.1. ([#238])  
@@ -23,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `types-pyyaml` の最小要件を 6.0.12.20261113 から 6.0.12.20261122 へ引き上げ.
 - Bump the minimum `ty` requirement from 0.0.107 to 0.0.109. ([#239])  
   `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
+- Bump the minimum `ty` requirement from 0.0.109 to 0.0.111.  
+  `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
+- Update the `cspell-cli` hook from v10.4.1 to v10.5.0.
+  `cspell-cli` hook を v10.4.1 から v10.5.0 へ更新.
 
 ## [0.4.12] - 2026-11-30
 
@@ -641,7 +647,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...HEAD
+[0.4.13]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...v0.4.12
 [0.4.11]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.10...v0.4.11
 [0.4.10]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.9...v0.4.10
