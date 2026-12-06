@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Raise the minimum `typer` requirement from 0.29.2 to 0.29.3.  
+  `typer` の最小要件を 0.29.2 から 0.29.3 へ引き上げ.
+- Raise the minimum `uv_build` requirement from 0.13.9 to 0.13.10.  
+  `uv_build` の最小要件を 0.13.9 から 0.13.10 へ引き上げ.  
 - Update the `zizmor` hook from v1.32.0 to v1.33.1. ([#238])  
   `zizmor` hook を v1.32.0 から v1.33.1 へ更新.
 - Update the `ty` hook from v0.0.107 to v0.0.109. ([#238])  
