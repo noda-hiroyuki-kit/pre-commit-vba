@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bump the minimum `ty` requirement from 0.0.107 to 0.0.109. ([#239])  
   `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
 - Bump the minimum `ty` requirement from 0.0.109 to 0.0.111.  
-  `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
+  `ty` の最小要件を 0.0.109 から 0.0.111 へ引き上げ.
 - Update the `cspell-cli` hook from v10.4.1 to v10.5.0.
   `cspell-cli` hook を v10.4.1 から v10.5.0 へ更新.
 
