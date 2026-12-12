@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `zensical` の最小要件を 0.1.3 から 0.1.4 へ引き上げ.
 - Bump minimum `ty` requirement from 0.0.111 to 0.0.115. ([#243])  
   `ty` の最小要件を 0.0.111 から 0.0.115 へ引き上げ.
+- Update `astral-sh/setup-uv` from 10.4.1 to 10.4.2. ([#245])  
+  `astral-sh/setup-uv` を 10.4.1 から 10.4.2 へ更新.
 
 ## [0.4.13] - 2026-12-06
 
@@ -758,3 +760,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#238]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/238
 [#239]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/239
 [#243]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/243
+[#245]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/245
