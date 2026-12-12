@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Bump minimum `tox` requirement from 4.67.16 to 4.67.17. ([#243])  
+  `tox` の最小要件を 4.67.16 から 4.67.17 へ引き上げ.
+- Bump minimum `tox-uv` requirement from 1.37.9 to 1.37.10. ([#243])  
+  `tox-uv` の最小要件を 1.37.9 から 1.37.10 へ引き上げ.
+- Bump minimum `zensical` requirement from 0.1.3 to 0.1.4. ([#243])  
+  `zensical` の最小要件を 0.1.3 から 0.1.4 へ引き上げ.
+- Bump minimum `ty` requirement from 0.0.111 to 0.0.115. ([#243])  
+  `ty` の最小要件を 0.0.111 から 0.0.115 へ引き上げ.
+
 ## [0.4.13] - 2026-12-06
 
 ### Changed
@@ -748,3 +757,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#237]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/237
 [#238]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/238
 [#239]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/239
+[#243]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/243
