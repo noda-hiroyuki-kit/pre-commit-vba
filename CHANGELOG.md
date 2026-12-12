@@ -13,8 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tox-uv` の最小要件を 1.37.9 から 1.37.10 へ引き上げ.
 - Bump minimum `zensical` requirement from 0.1.3 to 0.1.4. ([#243])  
   `zensical` の最小要件を 0.1.3 から 0.1.4 へ引き上げ.
-- Update the `ty` hook from v0.0.111 to v0.0.115. ([#243])  
-  `ty` hook を v0.0.111 から v0.0.115 へ更新.
+- Bump minimum `ty` requirement from 0.0.111 to 0.0.115. ([#243])  
+  `ty` の最小要件を 0.0.111 から 0.0.115 へ引き上げ.
 
 ## [0.4.13] - 2026-12-06
 
