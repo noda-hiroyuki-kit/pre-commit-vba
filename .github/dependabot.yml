@@ -1,37 +1,28 @@
 ---
 version: 2
 
+multi-ecosystem-groups:
+  update-dependencies:
+    schedule:
+      interval: "weekly"
+      day: "friday"
+      time: "18:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+
 updates:
   - package-ecosystem: "uv"
     directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "friday"
-      time: "18:00"
-      timezone: "Asia/Tokyo"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
+    patterns: ["*"]
+    multi-ecosystem-group: "update-dependencies"
     cooldown:
       default-days: 10
-    groups:
-      python-packages:
-        dependency-type: "development"
-        patterns:
-          - "*"
+
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "friday"
-      time: "18:00"
-      timezone: "Asia/Tokyo"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
+    patterns: ["*"]
+    multi-ecosystem-group: "update-dependencies"
     cooldown:
       default-days: 10
-    groups:
-      github-actions:
-        patterns:
-          - "*"
