@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Configure Dependabot to combine dependency updates across ecosystems into a single pull request.  
+  異なるエコシステムにまたがる依存関係の更新を、Dependabot が 1 つのプルリクエストにまとめるよう設定.
+- Exclude the `ruff` and `ty` hooks from the `pre-commit-autoupdate.yml` workflow so they can be managed alongside Dependabot updates to `pyproject.toml`.  
+  `pyproject.toml` の Dependabot 更新に合わせて管理できるよう、`pre-commit-autoupdate.yml` ワークフローの自動更新対象から `ruff` と `ty` の hook を除外.
 - Bump minimum `tox` requirement from 4.67.16 to 4.67.17. ([#243])  
   `tox` の最小要件を 4.67.16 から 4.67.17 へ引き上げ.
 - Bump minimum `tox-uv` requirement from 1.37.9 to 1.37.10. ([#243])  
