@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-13
+
 ### Changed
 
+- Raise the minimum `uv_build` requirement from 0.13.10 to 0.13.12.  
+  `uv_build` の最小要件を 0.13.10 から 0.13.12 へ引き上げ.  
 - Configure Dependabot to combine dependency updates across `uv`, `pre-commit`, and GitHub Actions into a single pull request.  
   `uv`、`pre-commit`、GitHub Actions の依存関係更新を Dependabot の 1 つのプルリクエストにまとめるよう設定.
 - Replace the scheduled `pre-commit-autoupdate.yml` workflow with Dependabot updates for all versioned pre-commit hooks.  
@@ -38,10 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `typer` の最小要件を 0.29.2 から 0.29.3 へ引き上げ.
 - Raise the minimum `uv_build` requirement from 0.13.9 to 0.13.10.  
   `uv_build` の最小要件を 0.13.9 から 0.13.10 へ引き上げ.  
-- Update the `zizmor` hook from v1.32.0 to v1.33.1. ([#238])  
-  `zizmor` hook を v1.32.0 から v1.33.1 へ更新.
-- Update the `ty` hook from v0.0.107 to v0.0.109. ([#238])  
-  `ty` hook を v0.0.107 から v0.0.109 へ更新.
+- Update the `zizmor` hook from 1.32.0 to 1.33.1. ([#238])  
+  `zizmor` hook を 1.32.0 から 1.33.1 へ更新.
+- Update the `ty` hook from 0.0.107 to 0.0.109. ([#238])  
+  `ty` hook を 0.0.107 から 0.0.109 へ更新.
 - Bump minimum `pyyaml` requirement from 6.0.3 to 6.0.4. ([#239])  
   `pyyaml` の最小要件を 6.0.3 から 6.0.4 へ引き上げ.
 - Bump minimum `tox` requirement from 4.67.15 to 4.67.16. ([#239])  
@@ -54,8 +58,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ty` の最小要件を 0.0.107 から 0.0.109 へ引き上げ.
 - Bump the minimum `ty` requirement from 0.0.109 to 0.0.111.  
   `ty` の最小要件を 0.0.109 から 0.0.111 へ引き上げ.
-- Update the `cspell-cli` hook from v10.4.1 to v10.5.0.
-  `cspell-cli` hook を v10.4.1 から v10.5.0 へ更新.
+- Update the `cspell-cli` hook from 10.4.1 to 10.5.0.
+  `cspell-cli` hook を 10.4.1 から 10.5.0 へ更新.
 
 ## [0.4.12] - 2026-11-30
 
@@ -79,8 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ty` の最小要件を 0.0.100 から 0.0.107 へ引き上げ.
 - Update `j178/prek-action` from 3.1.0 to 3.1.1.  
   `j178/prek-action` を 3.1.0 から 3.1.1 へ更新.
-- Update the cspell hook from v10.4.0 to v10.4.1.  
-  cspell hook を v10.4.0 から v10.4.1 へ更新.
+- Update the cspell hook from 10.4.0 to 10.4.1.  
+  cspell hook を 10.4.0 から 10.4.1 へ更新.
 - Update `astral-sh/setup-uv` from 10.3.3 to 10.4.0. ([#237])  
   `astral-sh/setup-uv` を 10.3.3 から 10.4.0 へ更新.
 
@@ -96,8 +100,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `astral-sh/setup-uv` を 10.3.0 から 10.3.3 へ更新.
 - Update `peter-evans/create-pull-request` from 8.1.1 to 8.1.3.  
   `peter-evans/create-pull-request` を 8.1.1 から 8.1.3 へ更新.
-- Update the `zizmor` hook from v1.31.1 to v1.32.0.  
-  `zizmor` hook を v1.31.1 から v1.32.0 へ更新.
+- Update the `zizmor` hook from 1.31.1 to 1.32.0.  
+  `zizmor` hook を 1.31.1 から 1.32.0 へ更新.
 - Update the `uv` version used by the documentation workflow from 0.13.6 to 0.13.7.  
   ドキュメントワークフローで使用する `uv` のバージョンを 0.13.6 から 0.13.7 へ更新.
 - Use the latest `uv` version in mise.  
@@ -118,8 +122,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `zensical` の最小要件を 0.0.73 から 0.1.1 へ引き上げ.
 - Bump minimum `types-pyyaml` requirement from 6.0.12.20260906 to 6.0.12.20261103.  
   `types-pyyaml` の最小要件を 6.0.12.20260906 から 6.0.12.20261103 へ引き上げ.
-- Update the `ty` hook from v0.0.93 to v0.0.101 and bump the minimum requirement from 0.0.93 to 0.0.100.  
-  `ty` hook を v0.0.93 から v0.0.101 へ更新し、最小要件を 0.0.93 から 0.0.100 へ引き上げ.
+- Update the `ty` hook from 0.0.93 to 0.0.101 and bump the minimum requirement from 0.0.93 to 0.0.100.  
+  `ty` hook を 0.0.93 から 0.0.101 へ更新し、最小要件を 0.0.93 から 0.0.100 へ引き上げ.
 - Raise the minimum `typer` requirement from 0.27.3 to 0.29.0.  
   `typer` の最小要件を 0.27.3 から 0.29.0 へ引き上げ.
 
@@ -136,8 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Update the cspell hook to v10.4.0.  
-  cspell hook を v10.4.0 へ更新.
+- Update the cspell hook to 10.4.0.  
+  cspell hook を 10.4.0 へ更新.
 - Raise the minimum `uv_build` requirement from 0.13.5 to 0.13.6.  
   `uv_build` の最小要件を 0.13.5 から 0.13.6 へ引き上げ.  
 - Bump minimum `ruff` requirement from 0.17.2 to 0.17.3.  
@@ -227,8 +231,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `zensical` の最小要件を 0.0.66 から 0.0.67 へ引き上げ.
 - Manage `prek` and `zizmor` with `mise` instead of Python development dependencies, and configure the default pre-commit hook types and stages.  
   `prek` と `zizmor` を Python の開発依存関係ではなく `mise` で管理し, pre-commit hook のデフォルトの種類と stage を設定.
-- Update the cspell hook to v10.3.0.  
-  cspell hook を v10.3.0 へ更新.
+- Update the cspell hook to 10.3.0.  
+  cspell hook を 10.3.0 へ更新.
 - Update the documentation and pre-commit autoupdate workflows for the current tooling.  
   ドキュメントと pre-commit autoupdate workflow を現在のツール構成に合わせて更新.
 - Configure `pinact` and `zizmor` pre-commit hooks to pin and audit GitHub Actions, with a 10-day minimum age check in `pinact`.  
@@ -327,8 +331,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   GitHub Actions と `uv` を含むドキュメント workflow の依存関係を更新.
 - Group Dependabot updates for development dependencies under `python-packages`.  
   Dependabot の開発依存関係の更新を `python-packages` グループにまとめるよう変更.
-- Bump `astral-sh/setup-uv` GitHub Action from v9.0.0 to v10.0.1 in documentation and pre-commit autoupdate workflows. ([#167])  
-  ドキュメンテーションと pre-commit 自動更新 workflow で `astral-sh/setup-uv` GitHub Action を v9.0.0 から v10.0.1 へ引き上げ.
+- Bump `astral-sh/setup-uv` GitHub Action from 9.0.0 to 10.0.1 in documentation and pre-commit autoupdate workflows. ([#167])  
+  ドキュメンテーションと pre-commit 自動更新 workflow で `astral-sh/setup-uv` GitHub Action を 9.0.0 から 10.0.1 へ引き上げ.
 - Expand automated test coverage for CLI and helper branches to 100%.  
   CLI とヘルパーの分岐に対する自動テストカバレッジを100%に拡張.
 - Raise the minimum `typer` requirement from 0.27.1 to 0.27.2. ([#163])  
@@ -337,8 +341,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `uv_build` の最小要件を 0.12.5 から 0.12.9 へ引き上げ.
 - Raise the minimum `pytest-randomly` requirement from 4.1.0 to 5.0.0.  
   `pytest-randomly` の最小要件を 4.1.0 から 5.0.0 へ引き上げ.
-- Update the `cspell` pre-commit hook from `v10.0.1` to `v10.2.0`.  
-  `cspell` の pre-commit フックを `v10.0.1` から `v10.2.0` へ更新.
+- Update the `cspell` pre-commit hook from 10.0.1 to 10.2.0.  
+  `cspell` の pre-commit フックを 10.0.1 から 10.2.0 へ更新.
 - Bump minimum `zensical` requirement from 0.0.57 to 0.0.58. ([#168])  
   `zensical` の最小要件を 0.0.57 から 0.0.58 へ引き上げ.
 - Bump minimum `zensical` requirement from 0.0.55 to 0.0.57. ([#155])  
@@ -465,8 +469,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `uv_build` の最小要件を 0.11.26 から 0.11.28 へ引き上げ.
 - Bump minimum `zensical` requirement from 0.0.46 to 0.0.50. ([#114])  
   `zensical` の最小要件を 0.0.46 から 0.0.50 へ引き上げ.
-- Update pre-commit hooks to `ruff` v0.15.21 and `mypy` v2.2.0.  
-  pre-commit フックを `ruff` v0.15.21 と `mypy` v2.2.0 に更新.
+- Update pre-commit hooks to `ruff` 0.15.21 and `mypy` 2.2.0.  
+  pre-commit フックを `ruff` 0.15.21 と `mypy` 2.2.0 に更新.
 - Update docs workflow to use `uv` 0.11.28.  
   ドキュメント用ワークフローで使用する `uv` を 0.11.28 に更新.
 
@@ -582,8 +586,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fix runtime version constant from 0.3.0 to 0.3.2 after the v0.3.1 release.  
-  v0.3.1リリース後のランタイムバージョン定数を0.3.0から0.3.2に修正.  
+- Fix runtime version constant from 0.3.0 to 0.3.2 after the 0.3.1 release.  
+  0.3.1リリース後のランタイムバージョン定数を0.3.0から0.3.2に修正.  
 - Prevent runtime version drift by verifying the hard-coded CLI version against pyproject.toml in tests.  
   ハードコードしたCLIバージョンをテストで pyproject.toml と照合することで, ランタイムバージョンのずれを再発しないようにした.
 
@@ -674,7 +678,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...HEAD
+[0.4.14]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...v0.4.12
 [0.4.11]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.10...v0.4.11
