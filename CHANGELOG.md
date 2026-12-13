@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.15] - 2026-12-13
+
+### Changed
+
+- Update README examples to the 0.4.15 release version, completing the README update omitted in 0.4.14.  
+  README のサンプルを 0.4.15 リリースバージョンへ更新し、0.4.14で未実施だった更新を完了.
+- Bump minimum `ty` requirement from 1.0.0 to 1.1.0.  
+  `ty` の最小要件を 1.0.0 から 1.1.0 へ引き上げ.
+
 ## [0.4.14] - 2026-12-13
 
 ### Changed
@@ -678,7 +687,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.15...HEAD
+[0.4.15]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...v0.4.15
 [0.4.14]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...v0.4.12
