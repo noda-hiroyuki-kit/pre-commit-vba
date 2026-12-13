@@ -26,7 +26,7 @@ jobs:
           install-only: true
 
       - name: Update prek hooks
-        run: prek update --cooldown-days 10
+        run: prek update --cooldown-days 10 --exclude-repo https://github.com/astral-sh/ruff-pre-commit --exclude-repo https://github.com/astral-sh/ty-pre-commit
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
