@@ -20,6 +20,13 @@ updates:
     cooldown:
       default-days: 10
 
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: "update-dependencies"
+    cooldown:
+      default-days: 10
+
   - package-ecosystem: "github-actions"
     directory: "/"
     patterns: ["*"]
