@@ -15,12 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   バージョン固定された pre-commit hook の更新を Dependabot に一本化し、`pre-commit-autoupdate.yml` ワークフローを削除.
 - Bump minimum `tox` requirement from 4.67.16 to 4.67.17. ([#243])  
   `tox` の最小要件を 4.67.16 から 4.67.17 へ引き上げ.
+- Bump minimum `tox` requirement from 4.67.17 to 4.67.19. ([#247])  
+  `tox` の最小要件を 4.67.17 から 4.67.19 へ引き上げ.
 - Bump minimum `tox-uv` requirement from 1.37.9 to 1.37.10. ([#243])  
   `tox-uv` の最小要件を 1.37.9 から 1.37.10 へ引き上げ.
 - Bump minimum `zensical` requirement from 0.1.3 to 0.1.4. ([#243])  
   `zensical` の最小要件を 0.1.3 から 0.1.4 へ引き上げ.
+- Bump minimum `zensical` requirement from 0.1.4 to 0.1.5. ([#247])  
+  `zensical` の最小要件を 0.1.4 から 0.1.5 へ引き上げ.
 - Bump minimum `ty` requirement from 0.0.111 to 0.0.115. ([#243])  
   `ty` の最小要件を 0.0.111 から 0.0.115 へ引き上げ.
+- Bump minimum `ty` requirement from 0.0.115 to 1.0.0. ([#247])  
+  `ty` の最小要件を 0.0.115 から 1.0.0 へ引き上げ.
 - Update `astral-sh/setup-uv` from 10.4.1 to 10.4.2. ([#245])  
   `astral-sh/setup-uv` を 10.4.1 から 10.4.2 へ更新.
 
@@ -767,3 +773,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#239]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/239
 [#243]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/243
 [#245]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/245
+[#247]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/247
