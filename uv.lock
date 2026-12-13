@@ -365,11 +365,11 @@ dev = [
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "termynal", specifier = ">=0.14.0" },
     { name = "tomli-w", specifier = ">=1.2.0" },
-    { name = "tox", specifier = ">=4.67.17" },
+    { name = "tox", specifier = ">=4.67.19" },
     { name = "tox-uv", specifier = ">=1.37.10" },
-    { name = "ty", specifier = ">=0.0.115" },
+    { name = "ty", specifier = ">=1.0.0" },
     { name = "types-pyyaml", specifier = ">=6.0.12.20261122" },
-    { name = "zensical", specifier = ">=0.1.4" },
+    { name = "zensical", specifier = ">=0.1.5" },
 ]
 
 [[package]]
