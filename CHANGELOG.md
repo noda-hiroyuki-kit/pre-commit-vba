@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.14] - 2026-12-13
+
 ### Changed
 
+- Raise the minimum `uv_build` requirement from 0.13.10 to 0.13.12.  
+  `uv_build` の最小要件を 0.13.10 から 0.13.12 へ引き上げ.  
 - Configure Dependabot to combine dependency updates across `uv`, `pre-commit`, and GitHub Actions into a single pull request.  
   `uv`、`pre-commit`、GitHub Actions の依存関係更新を Dependabot の 1 つのプルリクエストにまとめるよう設定.
 - Replace the scheduled `pre-commit-autoupdate.yml` workflow with Dependabot updates for all versioned pre-commit hooks.  
@@ -674,7 +678,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...HEAD
+[0.4.14]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...v0.4.14
 [0.4.13]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.12...v0.4.13
 [0.4.12]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.11...v0.4.12
 [0.4.11]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.10...v0.4.11
