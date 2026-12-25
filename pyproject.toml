@@ -1,6 +1,6 @@
 [project]
 name = "pre-commit-vba"
-version = "0.4.16"
+version = "0.4.17"
 description = "Extracts VBA code from Office files for managing VBA code in git and checks Office file integrity."
 readme = "README.md"
 requires-python = ">=3.14,<3.16"
@@ -153,11 +153,11 @@ requires = ["tox>=4.19"]
 env_list = ["dependency", "fix", "type", "3.14", "3.15"]
 
 [tool.tox.env."3.14"]
-base_python = ["3.14.10"]
+base_python = ["3.14.11"]
 uv_python_preference = "system"
 
 [tool.tox.env."3.15"]
-base_python = ["3.15.2"]
+base_python = ["3.15.3"]
 uv_python_preference = "system"
 
 [tool.tox.env_run_base]
