@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.17] - 2026-12-25
+
 ### Changed
 
+- Raise the minimum `uv_build` requirement from 0.13.13 to 0.13.15.  
+  `uv_build` の最小要件を 0.13.13 から 0.13.15 へ引き上げ.
 - Bump minimum `pyyaml` requirement from 6.0.4 to 6.0.5. ([#253])  
   `pyyaml` の最小要件を 6.0.4 から 6.0.5 へ引き上げ.
 - Bump minimum `ruff` requirement from 0.17.6 to 0.17.7. ([#253])  
@@ -19,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `tox-uv` の最小要件を 1.38.0 から 1.39.3 へ引き上げ.
 - Bump minimum `ty` requirement from 1.3.0 to 1.4.0. ([#253])  
   `ty` の最小要件を 1.3.0 から 1.4.0 へ引き上げ.
-- Update the `cspell-cli` hook from 10.5.0 to 10.7.0. ([#253])
+- Update the `cspell-cli` hook from 10.5.0 to 10.7.0. ([#253])  
   `cspell-cli` hook を 10.5.0 から 10.7.0 へ更新.
 
 ## [0.4.16] - 2026-12-20
@@ -723,7 +727,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.16...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.17...HEAD
+[0.4.17]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.16...v0.4.17
 [0.4.16]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.15...v0.4.16
 [0.4.15]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...v0.4.15
 [0.4.14]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.13...v0.4.14

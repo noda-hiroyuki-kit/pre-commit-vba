@@ -41,7 +41,7 @@ except ModuleNotFoundError:
 
     com_error = _ComError
 
-__version__ = "0.4.16"
+__version__ = "0.4.17"
 
 
 class WindowsOnlyImportError(RuntimeError):
