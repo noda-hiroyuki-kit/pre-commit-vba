@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Bump minimum `pyyaml` requirement from 6.0.4 to 6.0.5. ([#253])  
+  `pyyaml` の最小要件を 6.0.4 から 6.0.5 へ引き上げ.
+- Bump minimum `ruff` requirement from 0.17.6 to 0.17.7. ([#253])  
+  `ruff` の最小要件を 0.17.6 から 0.17.7 へ引き上げ.
+- Bump minimum `tox` requirement from 4.68.3 to 4.69.1. ([#253])  
+  `tox` の最小要件を 4.68.3 から 4.69.1 へ引き上げ.
+- Bump minimum `tox-uv` requirement from 1.38.0 to 1.39.3. ([#253])  
+  `tox-uv` の最小要件を 1.38.0 から 1.39.3 へ引き上げ.
+- Bump minimum `ty` requirement from 1.3.0 to 1.4.0. ([#253])  
+  `ty` の最小要件を 1.3.0 から 1.4.0 へ引き上げ.
+- Update the `cspell-cli` hook from 10.5.0 to 10.7.0. ([#253])
+  `cspell-cli` hook を 10.5.0 から 10.7.0 へ更新.
+
 ## [0.4.16] - 2026-12-20
 
 ### Changed
@@ -811,3 +826,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#243]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/243
 [#245]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/245
 [#247]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/247
+[#253]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/253
