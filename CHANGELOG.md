@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Raise the minimum `typer` requirement from 0.29.3 to 0.29.4.  
+  `typer` の最小要件を 0.29.3 から 0.29.4 へ引き上げ.
+- Raise the minimum `uv_build` requirement from 0.13.15 to 0.13.17.  
+  `uv_build` の最小要件を 0.13.15 から 0.13.17 へ引き上げ.
+- Bump minimum `types-pyyaml` requirement from 6.0.12.20261206 to 6.0.12.20261217.  
+  `types-pyyaml` の最小要件を 6.0.12.20261206 から 6.0.12.20261217 へ引き上げ.
+- Bump minimum `ty` requirement from 1.4.0 to 1.5.0.  
+  `ty` の最小要件を 1.4.0 から 1.5.0 へ引き上げ.
+
+
+
 ## [0.4.17] - 2026-12-25
 
 ### Changed
