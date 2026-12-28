@@ -1,6 +1,6 @@
 [project]
 name = "pre-commit-vba"
-version = "0.4.17"
+version = "0.4.18"
 description = "Extracts VBA code from Office files for managing VBA code in git and checks Office file integrity."
 readme = "README.md"
 requires-python = ">=3.14,<3.16"
@@ -14,7 +14,7 @@ dependencies = [
 pre-commit-vba = "pre_commit_vba.pre_commit_vba:app"
 
 [build-system]
-requires = ["uv_build>=0.13.17,<0.14"]
+requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
 [dependency-groups]
@@ -24,11 +24,11 @@ dev = [
     "pytest-randomly>=5.1.0",
     "pyyaml>=6.0.5",
     "python-slugify>=9.2.1",
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
     "termynal>=0.14.0",
-    "tox>=4.69.1",
-    "tox-uv>=1.39.3",
-    "zensical>=0.1.6",
+    "tox>=4.70.0",
+    "tox-uv>=1.40.0",
+    "zensical>=0.1.7",
     "types-pyyaml>=6.0.12.20261217",
     "tomli-w>=1.2.0",
     "ty>=1.5.0",
