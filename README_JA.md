@@ -2,7 +2,7 @@
 
 [**English**](README.md)
 
-[![prek](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json)](https://github.com/j178/prek)
+[![prek](https://raw.githubusercontent.com/j178/prek/main/docs/assets/badge.svg)](https://github.com/j178/prek)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](LICENCE)
 
 [Document](https://noda-hiroyuki-kit.github.io/pre-commit-vba/)
@@ -19,7 +19,7 @@ Pythonスクリプトとしても利用できます.
 ```
 [[repos]]
 repo = "https://github.com/noda-hiroyuki-kit/pre-commit-vba"
-rev = "v0.4.17"
+rev = "v0.4.18"
 hooks = [
   { id = "extract-vba-code" },
   { id = "check-office-file-integrity" },
@@ -65,7 +65,7 @@ Version check passed.
         ```
         [[repos]]
         repo = "https://github.com/noda-hiroyuki-kit/pre-commit-vba"
-        rev = "v0.4.17"
+        rev = "v0.4.18"
         hooks = [
             { id = "extract-vba-code" },
             { id = "check-office-file-integrity" },
