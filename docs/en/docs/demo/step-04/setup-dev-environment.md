@@ -45,7 +45,7 @@ prek init
 
         [[repos]]
         repo = "https://github.com/streetsidesoftware/cspell-cli"
-        rev = "v10.5.0"
+        rev = "{{cspell_version}}"
 
         [[repos.hooks]]
         id = "cspell"
@@ -71,7 +71,7 @@ prek init
 
         [[repos]]
         repo = "https://github.com/adrienverge/yamllint.git"
-        rev = "v1.38.0"
+        rev = "{{yamllint_version}}"
         hooks = [
           { id = "yamllint", args = ["--strict", "-d", "{extends: default, rules: {indentation: {spaces: 2}}}"] },
         ]
