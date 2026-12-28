@@ -7,20 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.18] - 2026-12-28
+
 ### Changed
 
 - Use the latest `cspell-cli` and `yamllint` releases in the documentation's `prek.toml` examples when building the docs. Set `GH_TOKEN` or `GITHUB_TOKEN` to authenticate GitHub API requests and reduce rate-limit issues.  
   ドキュメントのビルド時に `prek.toml` のサンプルで最新の `cspell-cli` と `yamllint` のリリースを使用. `GH_TOKEN` または `GITHUB_TOKEN` を設定すると GitHub API の認証を使用し, レート制限の問題を軽減.
 - Raise the minimum `typer` requirement from 0.29.3 to 0.29.4.  
   `typer` の最小要件を 0.29.3 から 0.29.4 へ引き上げ.
-- Raise the minimum `uv_build` requirement from 0.13.15 to 0.13.17.  
-  `uv_build` の最小要件を 0.13.15 から 0.13.17 へ引き上げ.
+- Raise the minimum `uv_build` requirement from 0.13.15 to 0.14.0.  
+  `uv_build` の最小要件を 0.13.15 から 0.14.0 へ引き上げ.
+- Bump minimum `ruff` requirement from 0.17.7 to 0.17.8.  
+  `ruff` の最小要件を 0.17.7 から 0.17.8 へ引き上げ.
+- Bump minimum `tox` requirement from 4.69.1 to 4.70.0.  
+  `tox` の最小要件を 4.69.1 から 4.70.0 へ引き上げ.
+- Bump minimum `tox-uv` requirement from 1.39.3 to 1.40.0.  
+  `tox-uv` の最小要件を 1.39.3 から 1.40.0 へ引き上げ.
 - Bump minimum `types-pyyaml` requirement from 6.0.12.20261206 to 6.0.12.20261217.  
   `types-pyyaml` の最小要件を 6.0.12.20261206 から 6.0.12.20261217 へ引き上げ.
 - Bump minimum `ty` requirement from 1.4.0 to 1.5.0.  
   `ty` の最小要件を 1.4.0 から 1.5.0 へ引き上げ.
-
-
+- Bump minimum `zensical` requirement from 0.1.6 to 0.1.7.  
+  `zensical` の最小要件を 0.1.6 から 0.1.7 へ引き上げ.
+- Update `actions/upload-pages-artifact` from 5.0.0 to 5.0.1.  
+  `actions/upload-pages-artifact` を 5.0.0 から 5.0.1 へ更新.
 
 ## [0.4.17] - 2026-12-25
 
@@ -742,7 +752,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.17...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.18...HEAD
+[0.4.18]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.17...v0.4.18
 [0.4.17]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.16...v0.4.17
 [0.4.16]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.15...v0.4.16
 [0.4.15]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.14...v0.4.15
