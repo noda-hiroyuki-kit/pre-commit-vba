@@ -15,6 +15,7 @@ from types import SimpleNamespace
 
 import jinja2
 import pytest
+import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CSPELL_REPO = "https://github.com/streetsidesoftware/cspell-cli"
@@ -185,3 +186,49 @@ def test_release_request_failure_is_reported(monkeypatch: pytest.MonkeyPatch) ->
 
     with pytest.raises(urllib.error.URLError, match="unavailable"):
         macros["get_latest_release_tag"]("owner/repo")
+
+
+@pytest.mark.parametrize(
+    ("gh_token", "github_token", "expected"),
+    [
+        (None, None, None),
+        ("test-gh-token", None, "Bearer test-gh-token"),
+        (None, "test-github-token", "Bearer test-github-token"),
+        ("test-gh-token", "test-github-token", "Bearer test-gh-token"),
+        ("", "test-github-token", "Bearer test-github-token"),
+    ],
+)
+def test_release_request_uses_optional_github_token(
+    gh_token: str | None,
+    github_token: str | None,
+    expected: str | None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Use a provided token without requiring authentication for public releases."""
+    for name, value in (("GH_TOKEN", gh_token), ("GITHUB_TOKEN", github_token)):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+
+    def fake_urlopen(
+        request: urllib.request.Request, *_args: object, **_kwargs: object
+    ) -> BytesIO:
+        assert request.get_header("Authorization") == expected
+        return BytesIO(b'{"tag_name": "v1.2.3"}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    macros = runpy.run_path(str(PROJECT_ROOT / "macros.py"))
+    assert macros["get_latest_release_tag"]("owner/repo") == "v1.2.3"
+
+
+def test_documentation_build_receives_github_token() -> None:
+    """Expose the workflow token only to the documentation build step."""
+    workflow = yaml.safe_load(
+        (PROJECT_ROOT / ".github" / "workflows" / "docs.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    steps = workflow["jobs"]["deploy"]["steps"]
+    build = next(step for step in steps if step.get("name") == "Build documentation")
+    assert build["env"]["GITHUB_TOKEN"] == "${{ github.token }}"  # noqa: S105

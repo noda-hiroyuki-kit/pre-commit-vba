@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Use the latest `cspell-cli` and `yamllint` releases in the documentation's `prek.toml` examples when building the docs.  
-  ドキュメントのビルド時に `prek.toml` のサンプルで最新の `cspell-cli` と `yamllint` のリリースを使用.
+- Use the latest `cspell-cli` and `yamllint` releases in the documentation's `prek.toml` examples when building the docs. Set `GH_TOKEN` or `GITHUB_TOKEN` to authenticate GitHub API requests and reduce rate-limit issues.  
+  ドキュメントのビルド時に `prek.toml` のサンプルで最新の `cspell-cli` と `yamllint` のリリースを使用. `GH_TOKEN` または `GITHUB_TOKEN` を設定すると GitHub API の認証を使用し, レート制限の問題を軽減.
 - Raise the minimum `typer` requirement from 0.29.3 to 0.29.4.  
   `typer` の最小要件を 0.29.3 から 0.29.4 へ引き上げ.
 - Raise the minimum `uv_build` requirement from 0.13.15 to 0.13.17.  

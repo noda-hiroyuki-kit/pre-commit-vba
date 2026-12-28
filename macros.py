@@ -3,6 +3,7 @@
 # cspell:ignore adrienverge
 
 import json
+import os
 import tomllib
 import urllib.request
 from pathlib import Path
@@ -48,12 +49,16 @@ class MacrosEnv(Protocol):
 
 def get_latest_release_tag(repository: str) -> str:
     """Return the latest published GitHub release tag for a repository."""
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "pre-commit-vba-docs",
+    }
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(
         f"https://api.github.com/repos/{repository}/releases/latest",
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "pre-commit-vba-docs",
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310
         release = json.load(response)

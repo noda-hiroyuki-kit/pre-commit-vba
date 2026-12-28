@@ -33,6 +33,8 @@ jobs:
       - name: Sync uv dependencies
         run: uv sync --group dev --frozen
       - name: Build documentation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: uv run scripts/docs.py build-all
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
