@@ -368,7 +368,7 @@ dev = [
     { name = "tox", specifier = ">=4.71.1" },
     { name = "tox-uv", specifier = ">=1.40.1" },
     { name = "ty", specifier = ">=1.5.0" },
-    { name = "types-pyyaml", specifier = ">=6.0.12.20261217" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20261220" },
     { name = "zensical", specifier = ">=0.1.7" },
 ]
 
