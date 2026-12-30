@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reuse Office applications when processing multiple files to speed up `extract` and `check`. ([#260])  
+  複数ファイルの処理時に Office アプリケーションを再利用し, `extract` と `check` を高速化.
 - Bump minimum `types-pyyaml` requirement from 6.0.12.20261217 to 6.0.12.20261220.  
   `types-pyyaml` の最小要件を 6.0.12.20261217 から 6.0.12.20261220 へ引き上げ.
 
@@ -813,6 +815,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.1.0]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/releases/tag/v0.0.1
+[#260]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/260
 [#139]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/139
 [#121]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/121
 [#107]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/107
