@@ -7,7 +7,7 @@ requires-python = ">=3.14,<3.16"
 dependencies = [
     "olefile>=0.47",
     "pywin32>=312;platform_system == 'Windows'",
-    "typer>=0.29.4",
+    "typer>=0.29.5",
 ]
 
 [project.scripts]
@@ -26,8 +26,8 @@ dev = [
     "python-slugify>=9.2.1",
     "ruff>=0.17.8",
     "termynal>=0.14.0",
-    "tox>=4.70.0",
-    "tox-uv>=1.40.0",
+    "tox>=4.71.1",
+    "tox-uv>=1.40.1",
     "zensical>=0.1.7",
     "types-pyyaml>=6.0.12.20261217",
     "tomli-w>=1.2.0",

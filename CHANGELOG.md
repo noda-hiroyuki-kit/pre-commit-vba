@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Raise the minimum `typer` requirement from 0.29.4 to 0.29.5.  
+  `typer` の最小要件を 0.29.4 から 0.29.5 へ引き上げ.
+- Bump minimum `tox` requirement from 4.70.0 to 4.71.1.  
+  `tox` の最小要件を 4.70.0 から 4.71.1 へ引き上げ.
+- Bump minimum `tox-uv` requirement from 1.40.0 to 1.40.1.  
+  `tox-uv` の最小要件を 1.40.0 から 1.40.1 へ引き上げ.
+
 ## [0.4.18] - 2026-12-28
 
 ### Changed
