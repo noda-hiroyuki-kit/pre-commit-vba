@@ -19,6 +19,7 @@ import subprocess
 import sys
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable
+from contextlib import ExitStack
 from dataclasses import dataclass
 from logging import INFO, basicConfig, getLogger
 from pathlib import Path
@@ -184,6 +185,12 @@ def cleanup_office_resource(
     Cleanup errors are logged at debug level so the command behavior stays the same
     while still leaving a diagnostic trail for stray COM teardown failures.
     """
+    _try_cleanup_office_resource(action, resource_name, application_name)
+
+
+def _try_cleanup_office_resource(
+    action: Callable[[], None], resource_name: str, application_name: str
+) -> bool:
     try:
         action()
     except OSError, AttributeError, TypeError, com_error:
@@ -193,6 +200,58 @@ def cleanup_office_resource(
             resource_name,
             exc_info=True,
         )
+        return False
+    return True
+
+
+class OfficeApplications:
+    """Lazily reuse Office applications within one command."""
+
+    def __init__(self, cleanup: ExitStack) -> None:
+        """Initialize the application cache."""
+        self._cleanup = cleanup
+        self._excel: ExcelApplicationProtocol | None = None
+        self._word: WordApplicationProtocol | None = None
+        self._powerpoint: PowerPointApplicationProtocol | None = None
+
+    def excel(self) -> ExcelApplicationProtocol:
+        """Return the command's Excel instance."""
+        if self._excel is None:
+            self._excel = get_noninteractive_excel_app()
+            self._cleanup.callback(self.close_excel)
+        return self._excel
+
+    def word(self) -> WordApplicationProtocol:
+        """Return the command's Word instance."""
+        if self._word is None:
+            self._word = get_noninteractive_word_app()
+            self._cleanup.callback(self.close_word)
+        return self._word
+
+    def powerpoint(self) -> PowerPointApplicationProtocol:
+        """Return the command's PowerPoint instance."""
+        if self._powerpoint is None:
+            self._powerpoint = get_noninteractive_powerpoint_app()
+            self._cleanup.callback(self.close_powerpoint)
+        return self._powerpoint
+
+    def close_excel(self) -> None:
+        """Close the current Excel instance, if any."""
+        if self._excel is not None:
+            application, self._excel = self._excel, None
+            cleanup_office_resource(application.Quit, "application", "Excel")
+
+    def close_word(self) -> None:
+        """Close the current Word instance, if any."""
+        if self._word is not None:
+            application, self._word = self._word, None
+            cleanup_office_resource(application.Quit, "application", "Word")
+
+    def close_powerpoint(self) -> None:
+        """Close the current PowerPoint instance, if any."""
+        if self._powerpoint is not None:
+            application, self._powerpoint = self._powerpoint, None
+            cleanup_office_resource(application.Quit, "application", "PowerPoint")
 
 
 class UndefineTypeError(Exception):
@@ -417,9 +476,13 @@ class OfficeVbaExporter(ABC):
 class ExcelVbaExporter(OfficeVbaExporter):
     """A placeholder class for ExcelVbaExporter."""
 
-    def __init__(self, settings: SettingsFoldersHandleOffice) -> None:
+    def __init__(
+        self,
+        settings: SettingsFoldersHandleOffice,
+        applications: OfficeApplications | None = None,
+    ) -> None:
         """Initialize with file path."""
-        app = self.__get_xl_app()
+        app = self.__get_xl_app() if applications is None else applications.excel()
         workbook = None
         try:
             workbook = app.Workbooks.Open(settings.office_file_path, ReadOnly=True)
@@ -432,10 +495,13 @@ class ExcelVbaExporter(OfficeVbaExporter):
                 vb_comp.Export(Path(settings.export_folder, f"{vb_comp_file_name}"))
         finally:
             if workbook is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     lambda: workbook.Close(SaveChanges=False), "workbook", "Excel"
                 )
-            cleanup_office_resource(app.Quit, "application", "Excel")
+                if not closed and applications is not None:
+                    applications.close_excel()
+            if applications is None:
+                cleanup_office_resource(app.Quit, "application", "Excel")
 
     def __get_xl_app(self) -> ExcelApplicationProtocol:
         """Get Excel application."""
@@ -445,9 +511,17 @@ class ExcelVbaExporter(OfficeVbaExporter):
 class WordVbaExporter(OfficeVbaExporter):
     """Export VBA components from a Word document."""
 
-    def __init__(self, settings: SettingsFoldersHandleOffice) -> None:
+    def __init__(
+        self,
+        settings: SettingsFoldersHandleOffice,
+        applications: OfficeApplications | None = None,
+    ) -> None:
         """Initialize with file path."""
-        app = get_noninteractive_word_app()
+        app = (
+            get_noninteractive_word_app()
+            if applications is None
+            else applications.word()
+        )
         document = None
         try:
             document = app.Documents.Open(
@@ -461,18 +535,29 @@ class WordVbaExporter(OfficeVbaExporter):
                 vb_comp.Export(Path(settings.export_folder, vb_comp_file_name))
         finally:
             if document is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     lambda: document.Close(SaveChanges=False), "document", "Word"
                 )
-            cleanup_office_resource(app.Quit, "application", "Word")
+                if not closed and applications is not None:
+                    applications.close_word()
+            if applications is None:
+                cleanup_office_resource(app.Quit, "application", "Word")
 
 
 class PowerPointVbaExporter(OfficeVbaExporter):
     """Export VBA components from a PowerPoint presentation."""
 
-    def __init__(self, settings: SettingsFoldersHandleOffice) -> None:
+    def __init__(
+        self,
+        settings: SettingsFoldersHandleOffice,
+        applications: OfficeApplications | None = None,
+    ) -> None:
         """Initialize with file path."""
-        app = get_noninteractive_powerpoint_app()
+        app = (
+            get_noninteractive_powerpoint_app()
+            if applications is None
+            else applications.powerpoint()
+        )
         presentation = None
         try:
             presentation = app.Presentations.Open(
@@ -487,22 +572,26 @@ class PowerPointVbaExporter(OfficeVbaExporter):
                 vb_comp.Export(Path(settings.export_folder, vb_comp_file_name))
         finally:
             if presentation is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     presentation.Close, "presentation", "PowerPoint"
                 )
+                if not closed and applications is not None:
+                    applications.close_powerpoint()
 
-            cleanup_office_resource(app.Quit, "application", "PowerPoint")
+            if applications is None:
+                cleanup_office_resource(app.Quit, "application", "PowerPoint")
 
 
 def office_vba_exporter_factory(
     settings: SettingsFoldersHandleOffice,
+    applications: OfficeApplications | None = None,
 ) -> OfficeVbaExporter:
     """Return an exporter suitable for the Office document type."""
     if is_word_file(settings.office_file_path):
-        return WordVbaExporter(settings)
+        return WordVbaExporter(settings, applications)
     if is_powerpoint_file(settings.office_file_path):
-        return PowerPointVbaExporter(settings)
-    return ExcelVbaExporter(settings)
+        return PowerPointVbaExporter(settings, applications)
+    return ExcelVbaExporter(settings, applications)
 
 
 def vb_component_type_factory(module_name: str, type_id: int) -> IVbComponentType:
@@ -808,19 +897,28 @@ class OfficeFileVersion(ABC):
 class ExcelOfficeFileVersion(OfficeFileVersion):
     """Retrieve a version from an Excel workbook."""
 
-    def __init__(self, office_file_path: Path) -> None:
+    def __init__(
+        self, office_file_path: Path, applications: OfficeApplications | None = None
+    ) -> None:
         """Initialize and retrieve the workbook version."""
-        excel_app = get_noninteractive_excel_app()
+        excel_app = (
+            get_noninteractive_excel_app()
+            if applications is None
+            else applications.excel()
+        )
         workbook = None
         try:
             workbook = excel_app.Workbooks.Open(office_file_path, ReadOnly=True)
             self.__version = str(workbook.BuiltinDocumentProperties("Document version"))
         finally:
             if workbook is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     lambda: workbook.Close(SaveChanges=False), "workbook", "Excel"
                 )
-            cleanup_office_resource(excel_app.Quit, "application", "Excel")
+                if not closed and applications is not None:
+                    applications.close_excel()
+            if applications is None:
+                cleanup_office_resource(excel_app.Quit, "application", "Excel")
 
     @property
     def version(self) -> str:
@@ -831,9 +929,15 @@ class ExcelOfficeFileVersion(OfficeFileVersion):
 class WordOfficeFileVersion(OfficeFileVersion):
     """Retrieve a version from a Word document."""
 
-    def __init__(self, office_file_path: Path) -> None:
+    def __init__(
+        self, office_file_path: Path, applications: OfficeApplications | None = None
+    ) -> None:
         """Initialize and retrieve the document version."""
-        word_app = get_noninteractive_word_app()
+        word_app = (
+            get_noninteractive_word_app()
+            if applications is None
+            else applications.word()
+        )
         document = None
         try:
             document = word_app.Documents.Open(
@@ -842,10 +946,13 @@ class WordOfficeFileVersion(OfficeFileVersion):
             self.__version = str(document.BuiltinDocumentProperties("Document version"))
         finally:
             if document is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     lambda: document.Close(SaveChanges=False), "document", "Word"
                 )
-            cleanup_office_resource(word_app.Quit, "application", "Word")
+                if not closed and applications is not None:
+                    applications.close_word()
+            if applications is None:
+                cleanup_office_resource(word_app.Quit, "application", "Word")
 
     @property
     def version(self) -> str:
@@ -856,9 +963,15 @@ class WordOfficeFileVersion(OfficeFileVersion):
 class PowerPointOfficeFileVersion(OfficeFileVersion):
     """Retrieve a version from a PowerPoint presentation."""
 
-    def __init__(self, office_file_path: Path) -> None:
+    def __init__(
+        self, office_file_path: Path, applications: OfficeApplications | None = None
+    ) -> None:
         """Initialize and retrieve the presentation version."""
-        powerpoint_app = get_noninteractive_powerpoint_app()
+        powerpoint_app = (
+            get_noninteractive_powerpoint_app()
+            if applications is None
+            else applications.powerpoint()
+        )
         presentation = None
         try:
             presentation = powerpoint_app.Presentations.Open(
@@ -869,10 +982,15 @@ class PowerPointOfficeFileVersion(OfficeFileVersion):
             )
         finally:
             if presentation is not None:
-                cleanup_office_resource(
+                closed = _try_cleanup_office_resource(
                     presentation.Close, "presentation", "PowerPoint"
                 )
-            cleanup_office_resource(powerpoint_app.Quit, "application", "PowerPoint")
+                if not closed and applications is not None:
+                    applications.close_powerpoint()
+            if applications is None:
+                cleanup_office_resource(
+                    powerpoint_app.Quit, "application", "PowerPoint"
+                )
 
     @property
     def version(self) -> str:
@@ -880,18 +998,22 @@ class PowerPointOfficeFileVersion(OfficeFileVersion):
         return self.__version
 
 
-def office_file_version_factory(office_file_path: Path) -> OfficeFileVersion:
+def office_file_version_factory(
+    office_file_path: Path, applications: OfficeApplications | None = None
+) -> OfficeFileVersion:
     """Return a version retriever suitable for the Office file type."""
     if is_word_file(office_file_path):
-        return WordOfficeFileVersion(office_file_path)
+        return WordOfficeFileVersion(office_file_path, applications)
     if is_powerpoint_file(office_file_path):
-        return PowerPointOfficeFileVersion(office_file_path)
-    return ExcelOfficeFileVersion(office_file_path)
+        return PowerPointOfficeFileVersion(office_file_path, applications)
+    return ExcelOfficeFileVersion(office_file_path, applications)
 
 
-def get_office_file_version(office_file_path: Path) -> str:
+def get_office_file_version(
+    office_file_path: Path, applications: OfficeApplications | None = None
+) -> str:
     """Get the version of an Office file."""
-    return office_file_version_factory(office_file_path).version
+    return office_file_version_factory(office_file_path, applications).version
 
 
 SettingsFoldersHandleExcel = SettingsFoldersHandleOffice
@@ -1108,33 +1230,35 @@ def extract_vba_code_from_office_files(  # noqa: PLR0913, C901
             staging_status_before = get_staging_status()
         except StagingStatusError:
             sys.exit(1)
-    for office_file_path in resolved_target_path.glob("*"):
-        if office_file_path.name.startswith("~$"):
-            continue
-        if not is_office_file(office_file_path):
-            continue
-        if not has_vba_code(office_file_path):
-            continue
-        common_folder_settings = SettingsCommonFolder(
-            office_file_path=office_file_path,
-            folder_suffix=folder_suffix,
-            include_extension=include_extension,
-        )
-        folder_settings = SettingsFoldersHandleOffice(
-            settings_common_folder=common_folder_settings,
-            export_folder=export_folder,
-            custom_ui_folder=custom_ui_folder,
-            code_folder=code_folder,
-        )
-        if folder_settings.common_folder.exists():
-            shutil.rmtree(folder_settings.common_folder)
-        office_vba_exporter_factory(folder_settings)
-        CustomUiExtractor(folder_settings)
-        Utf8Converter(folder_settings, options)
-        try:
-            add_to_staging(folder_settings)
-        except AddToStagingError:
-            sys.exit(1)
+    with ExitStack() as cleanup:
+        applications = OfficeApplications(cleanup)
+        for office_file_path in resolved_target_path.glob("*"):
+            if office_file_path.name.startswith("~$"):
+                continue
+            if not is_office_file(office_file_path):
+                continue
+            if not has_vba_code(office_file_path):
+                continue
+            common_folder_settings = SettingsCommonFolder(
+                office_file_path=office_file_path,
+                folder_suffix=folder_suffix,
+                include_extension=include_extension,
+            )
+            folder_settings = SettingsFoldersHandleOffice(
+                settings_common_folder=common_folder_settings,
+                export_folder=export_folder,
+                custom_ui_folder=custom_ui_folder,
+                code_folder=code_folder,
+            )
+            if folder_settings.common_folder.exists():
+                shutil.rmtree(folder_settings.common_folder)
+            office_vba_exporter_factory(folder_settings, applications)
+            CustomUiExtractor(folder_settings)
+            Utf8Converter(folder_settings, options)
+            try:
+                add_to_staging(folder_settings)
+            except AddToStagingError:
+                sys.exit(1)
     if check_staging_drift:
         try:
             staging_status_after = get_staging_status()
@@ -1162,27 +1286,32 @@ def check(
     try:
         branch_version = get_version_from_branch_name()
         exist_office_file: bool = False
-        for office_file_path in Path(target_path).resolve().glob("*"):
-            if office_file_path.name.startswith("~$"):
-                continue
-            if not is_office_file(office_file_path):
-                continue
-            if not has_vba_code(office_file_path):
-                continue
-            exist_office_file = True
-            if has_rubberduck_addin_references(office_file_path):
-                logger.error(
-                    "Rubberduck Add-in reference detected: %s", office_file_path
+        with ExitStack() as cleanup:
+            applications = OfficeApplications(cleanup)
+            for office_file_path in Path(target_path).resolve().glob("*"):
+                if office_file_path.name.startswith("~$"):
+                    continue
+                if not is_office_file(office_file_path):
+                    continue
+                if not has_vba_code(office_file_path):
+                    continue
+                exist_office_file = True
+                if has_rubberduck_addin_references(office_file_path):
+                    logger.error(
+                        "Rubberduck Add-in reference detected: %s", office_file_path
+                    )
+                    sys.exit(1)
+                office_file_version = get_office_file_version(
+                    office_file_path, applications
                 )
-                sys.exit(1)
-            office_file_version = get_office_file_version(office_file_path)
-            if office_file_version != "v" + branch_version:
-                logger.error(
-                    "Version mismatch: Office file version '%s' != Branch version '%s'",
-                    office_file_version,
-                    branch_version,
-                )
-                sys.exit(1)
+                if office_file_version != "v" + branch_version:
+                    logger.error(
+                        "Version mismatch: Office file version '%s' "
+                        "!= Branch version '%s'",
+                        office_file_version,
+                        branch_version,
+                    )
+                    sys.exit(1)
         if not exist_office_file:
             logger.warning("No Office files found in the target path.")
             sys.exit(0)
