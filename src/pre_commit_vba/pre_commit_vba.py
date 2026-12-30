@@ -9,7 +9,7 @@ Extract VBA code from Excel workbooks, Word documents, and PowerPoint presentati
 # dependencies = [
 #   "pywin32>=312",
 #   "olefile>=0.47",
-#   "typer>=0.29.4",
+#   "typer>=0.29.5",
 # ]
 # ///
 import re
