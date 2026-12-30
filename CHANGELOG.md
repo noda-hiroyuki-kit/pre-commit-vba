@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.19] - 2026-12-30
+
 - Update the `prek` badge in the English and Japanese documentation.  
   英語版と日本語版のドキュメントで `prek` バッジを更新.
 - Raise the minimum `typer` requirement from 0.29.4 to 0.29.5.  
@@ -761,7 +763,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.18...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.19...HEAD
+[0.4.19]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.18...v0.4.19
 [0.4.18]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.17...v0.4.18
 [0.4.17]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.16...v0.4.17
 [0.4.16]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.15...v0.4.16
