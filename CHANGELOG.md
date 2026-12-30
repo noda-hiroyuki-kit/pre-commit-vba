@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Bump minimum `types-pyyaml` requirement from 6.0.12.20261217 to 6.0.12.20261220.  
+  `types-pyyaml` の最小要件を 6.0.12.20261217 から 6.0.12.20261220 へ引き上げ.
+
 ## [0.4.19] - 2026-12-30
+
+### Changed
 
 - Update the `prek` badge in the English and Japanese documentation.  
   英語版と日本語版のドキュメントで `prek` バッジを更新.
