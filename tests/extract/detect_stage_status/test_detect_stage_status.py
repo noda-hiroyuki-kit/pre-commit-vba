@@ -50,7 +50,11 @@ def _create_workbook_with_vba(workbook_path: Path) -> None:
 
 
 class _DummyExcelVbaExporter:
-    def __init__(self, settings: pre_commit_vba.SettingsFoldersHandleOffice) -> None:
+    def __init__(
+        self,
+        settings: pre_commit_vba.SettingsFoldersHandleOffice,
+        _applications: pre_commit_vba.OfficeApplications | None = None,
+    ) -> None:
         settings.export_folder.mkdir(parents=True, exist_ok=True)
         Path(settings.export_folder, "Module1.bas").write_text(
             MODULE_TEXT,

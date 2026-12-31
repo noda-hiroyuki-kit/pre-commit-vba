@@ -20,6 +20,7 @@ from logging import DEBUG
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest import mock
+from zipfile import ZipFile
 
 import pytest
 from typer.testing import CliRunner
@@ -278,6 +279,177 @@ class TestHasVbaCode:
         invalid_file.write_bytes(b"not a zip archive")
 
         assert pre_commit_vba.has_vba_code(invalid_file) is False  # noqa: S101
+
+
+@pytest.mark.parametrize(
+    "office_type",
+    [
+        (".xlsm", "get_noninteractive_excel_app", "Workbooks", "xl/vbaProject.bin"),
+        (".docm", "get_noninteractive_word_app", "Documents", "word/vbaProject.bin"),
+        (
+            ".pptm",
+            "get_noninteractive_powerpoint_app",
+            "Presentations",
+            "ppt/vbaProject.bin",
+        ),
+    ],
+)
+@pytest.mark.parametrize("command", ["extract", "check"])
+def test_command_reuses_office_application(
+    tmp_path: Path,
+    office_type: tuple[str, str, str, str],
+    command: str,
+) -> None:
+    """Multiple files share one application but each document is closed."""
+    extension, getter, collection, project_path = office_type
+    for name in ("first", "second"):
+        with ZipFile(tmp_path / f"{name}{extension}", "w") as archive:
+            archive.writestr(project_path, b"dummy")
+    documents = [mock.Mock(), mock.Mock()]
+    for document in documents:
+        document.VBProject.VBComponents = []
+        document.BuiltinDocumentProperties.return_value = "v1.2.3"
+    application = mock.Mock()
+    getattr(application, collection).Open.side_effect = documents
+
+    with (
+        mock.patch.object(pre_commit_vba, getter, return_value=application) as start,
+        mock.patch.object(pre_commit_vba, "CustomUiExtractor"),
+        mock.patch.object(pre_commit_vba, "Utf8Converter"),
+        mock.patch.object(pre_commit_vba, "add_to_staging"),
+        mock.patch.object(
+            pre_commit_vba, "get_current_branch_name", return_value="release/v1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba, "has_rubberduck_addin_references", return_value=False
+        ),
+    ):
+        result = runner.invoke(app, [command, "--target-path", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output  # noqa: S101
+    start.assert_called_once_with()
+    assert getattr(application, collection).Open.call_count == len(documents)  # noqa: S101
+    for document in documents:
+        if extension == ".pptm":
+            document.Close.assert_called_once_with()
+        else:
+            document.Close.assert_called_once_with(SaveChanges=False)
+    application.Quit.assert_called_once_with()
+
+
+@pytest.mark.parametrize("command", ["extract", "check"])
+def test_command_quits_reused_application_on_open_failure(
+    tmp_path: Path, command: str
+) -> None:
+    """The application is closed when a later document cannot be opened."""
+    for name in ("first", "second"):
+        with ZipFile(tmp_path / f"{name}.xlsm", "w") as archive:
+            archive.writestr("xl/vbaProject.bin", b"dummy")
+    document = mock.Mock()
+    document.VBProject.VBComponents = []
+    document.BuiltinDocumentProperties.return_value = "v1.2.3"
+    application = mock.Mock()
+    application.Workbooks.Open.side_effect = [document, OSError("open failed")]
+
+    with (
+        mock.patch.object(
+            pre_commit_vba, "get_noninteractive_excel_app", return_value=application
+        ),
+        mock.patch.object(pre_commit_vba, "CustomUiExtractor"),
+        mock.patch.object(pre_commit_vba, "Utf8Converter"),
+        mock.patch.object(pre_commit_vba, "add_to_staging"),
+        mock.patch.object(
+            pre_commit_vba, "get_current_branch_name", return_value="release/v1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba, "has_rubberduck_addin_references", return_value=False
+        ),
+    ):
+        result = runner.invoke(app, [command, "--target-path", str(tmp_path)])
+
+    assert isinstance(result.exception, OSError)  # noqa: S101
+    document.Close.assert_called_once_with(SaveChanges=False)
+    application.Quit.assert_called_once_with()
+
+
+@pytest.mark.parametrize("command", ["extract", "check"])
+def test_command_restarts_application_after_document_close_failure(
+    tmp_path: Path, command: str
+) -> None:
+    """A failed document close must not leave the next file in the same instance."""
+    for name in ("first", "second"):
+        with ZipFile(tmp_path / f"{name}.xlsm", "w") as archive:
+            archive.writestr("xl/vbaProject.bin", b"dummy")
+    documents = [mock.Mock(), mock.Mock()]
+    for document in documents:
+        document.VBProject.VBComponents = []
+        document.BuiltinDocumentProperties.return_value = "v1.2.3"
+    documents[0].Close.side_effect = OSError("close failed")
+    applications = [mock.Mock(), mock.Mock()]
+    for application, document in zip(applications, documents, strict=True):
+        application.Workbooks.Open.return_value = document
+
+    with (
+        mock.patch.object(
+            pre_commit_vba, "get_noninteractive_excel_app", side_effect=applications
+        ) as start,
+        mock.patch.object(pre_commit_vba, "CustomUiExtractor"),
+        mock.patch.object(pre_commit_vba, "Utf8Converter"),
+        mock.patch.object(pre_commit_vba, "add_to_staging"),
+        mock.patch.object(
+            pre_commit_vba, "get_current_branch_name", return_value="release/v1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba, "has_rubberduck_addin_references", return_value=False
+        ),
+    ):
+        result = runner.invoke(app, [command, "--target-path", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output  # noqa: S101
+    assert start.call_count == len(applications)  # noqa: S101
+    for application, document in zip(applications, documents, strict=True):
+        application.Workbooks.Open.assert_called_once()
+        document.Close.assert_called_once_with(SaveChanges=False)
+        application.Quit.assert_called_once_with()
+
+
+@pytest.mark.parametrize("command", ["extract", "check"])
+def test_command_quits_application_on_early_exit(tmp_path: Path, command: str) -> None:
+    """An early failure after opening a document must still quit the application."""
+    for name in ("first", "second"):
+        with ZipFile(tmp_path / f"{name}.xlsm", "w") as archive:
+            archive.writestr("xl/vbaProject.bin", b"dummy")
+    document = mock.Mock()
+    document.VBProject.VBComponents = []
+    document.BuiltinDocumentProperties.return_value = "v1.2.3"
+    application = mock.Mock()
+    application.Workbooks.Open.return_value = document
+
+    with (
+        mock.patch.object(
+            pre_commit_vba, "get_noninteractive_excel_app", return_value=application
+        ),
+        mock.patch.object(pre_commit_vba, "CustomUiExtractor"),
+        mock.patch.object(pre_commit_vba, "Utf8Converter"),
+        mock.patch.object(
+            pre_commit_vba,
+            "add_to_staging",
+            side_effect=pre_commit_vba.AddToStagingError,
+        ),
+        mock.patch.object(
+            pre_commit_vba, "get_current_branch_name", return_value="release/v1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba,
+            "has_rubberduck_addin_references",
+            side_effect=[False, True],
+        ),
+    ):
+        result = runner.invoke(app, [command, "--target-path", str(tmp_path)])
+
+    assert result.exit_code == 1  # noqa: S101
+    document.Close.assert_called_once_with(SaveChanges=False)
+    application.Quit.assert_called_once_with()
 
 
 class TestWordDocumentExtraction:
