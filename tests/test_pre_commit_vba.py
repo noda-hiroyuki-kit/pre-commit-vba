@@ -3,9 +3,7 @@
 
 from __future__ import annotations
 
-import csv
 import importlib.util
-import locale
 import logging
 import multiprocessing
 import queue
@@ -15,9 +13,9 @@ import shutil
 import struct
 import subprocess
 import tempfile
+import time
 import tomllib
 import typing
-from contextlib import suppress
 from logging import DEBUG
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -32,6 +30,7 @@ from src.pre_commit_vba.pre_commit_vba import app
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
+    from multiprocessing.connection import Connection
 
     from click.testing import Result
 
@@ -553,36 +552,93 @@ def _project_version() -> str:
         return str(tomllib.load(pyproject_file)["project"]["version"])
 
 
+class _ExcelWindowHandle(typing.Protocol):
+    Hwnd: int
+
+
+class _WindowsProcessHandle(typing.Protocol):
+    def Close(self) -> None: ...  # noqa: N802
+
+
+def _tracked_excel_application(
+    factory: Callable[[], pre_commit_vba.ExcelApplicationProtocol],
+    connection: Connection,
+) -> pre_commit_vba.ExcelApplicationProtocol:
+    """Register the process belonging to the Excel application created by the test."""
+    win32api = pytest.importorskip("win32api")
+    win32con = pytest.importorskip("win32con")
+    win32process = pytest.importorskip("win32process")
+    excel = factory()
+    registered = False
+    try:
+        hwnd = typing.cast("_ExcelWindowHandle", excel).Hwnd
+        _, process_id = win32process.GetWindowThreadProcessId(hwnd)
+        if isinstance(process_id, bool) or process_id <= 0:
+            msg = "Unable to identify the test Excel process"
+            raise RuntimeError(msg)
+        # Pin the PID until the parent has opened its own process handle.
+        handle = win32api.OpenProcess(win32con.SYNCHRONIZE, False, process_id)  # noqa: FBT003
+        try:
+            current_hwnd = typing.cast("_ExcelWindowHandle", excel).Hwnd
+            _, current_process_id = win32process.GetWindowThreadProcessId(current_hwnd)
+            if current_hwnd != hwnd or current_process_id != process_id:
+                msg = "The test Excel process changed before registration"
+                raise RuntimeError(msg)
+            connection.send(process_id)
+            if connection.recv() != "registered":
+                msg = "Unable to register the test Excel process"
+                raise RuntimeError(msg)
+        finally:
+            handle.Close()
+        registered = True
+        return excel
+    finally:
+        if not registered:
+            pre_commit_vba.cleanup_office_resource(excel.Quit, "application", "Excel")
+
+
 def _run_extract_issue107_with_cli_runner(
-    target_path: str, result_queue: multiprocessing.Queue
+    target_path: str, result_queue: multiprocessing.Queue, connection: Connection
 ) -> None:
     """Execute extract command through CliRunner and pass result to parent."""
-    result = runner.invoke(
-        app,
-        [
-            "extract",
-            "--target-path",
-            target_path,
-            "--folder-suffix",
-            ".VBA",
-            "--export-folder",
-            "export",
-            "--custom-ui-folder",
-            "customUI",
-            "--code-folder",
-            "code",
-            "--enable-folder-annotation",
-            "--create-gitignore",
-        ],
-    )
+    factory = pre_commit_vba.get_noninteractive_excel_app
+    with mock.patch.object(
+        pre_commit_vba,
+        "get_noninteractive_excel_app",
+        side_effect=lambda: _tracked_excel_application(factory, connection),
+    ):
+        result = runner.invoke(
+            app,
+            [
+                "extract",
+                "--target-path",
+                target_path,
+                "--folder-suffix",
+                ".VBA",
+                "--export-folder",
+                "export",
+                "--custom-ui-folder",
+                "customUI",
+                "--code-folder",
+                "code",
+                "--enable-folder-annotation",
+                "--create-gitignore",
+            ],
+        )
     result_queue.put((result.exit_code, result.output))
 
 
 def _run_check_issue107_with_cli_runner(
-    target_path: str, result_queue: multiprocessing.Queue
+    target_path: str, result_queue: multiprocessing.Queue, connection: Connection
 ) -> None:
     """Execute check command through CliRunner and pass result to parent."""
+    factory = pre_commit_vba.get_noninteractive_excel_app
     with (
+        mock.patch.object(
+            pre_commit_vba,
+            "get_noninteractive_excel_app",
+            side_effect=lambda: _tracked_excel_application(factory, connection),
+        ),
         mock.patch.object(
             pre_commit_vba,
             "get_current_branch_name",
@@ -596,49 +652,453 @@ def _run_check_issue107_with_cli_runner(
     result_queue.put((result.exit_code, result.output))
 
 
-def _get_excel_process_ids() -> set[int]:
-    """Return running EXCEL.EXE process IDs."""
+def _stop_process_by_id(process_id: int) -> None:
+    """Stop one explicitly identified process."""
+    if isinstance(process_id, bool) or process_id <= 0:
+        msg = f"Invalid process ID: {process_id}"
+        raise ValueError(msg)
+    executable = shutil.which("powershell.exe")
+    if executable is None:
+        msg = "Unable to locate powershell.exe"
+        raise FileNotFoundError(msg)
+    subprocess.run(  # noqa: S603
+        [
+            executable,
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            f"Stop-Process -Id {process_id} -ErrorAction Stop",
+        ],
+        check=True,
+        timeout=10,
+    )
+
+
+def _cleanup_tracked_excel(process_id: int, handle: _WindowsProcessHandle) -> None:
+    """Close the registered Excel process without targeting other processes."""
+    win32event = pytest.importorskip("win32event")
     try:
-        process = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq EXCEL.EXE", "/FO", "CSV", "/NH"],  # noqa: S607
-            check=False,
-            capture_output=True,
-        )
-        if process.returncode != 0 or process.stdout is None:
-            return set()
-    except FileNotFoundError:
-        return set()
-    decoded_stdout = ""
-    for encoding in (locale.getencoding(), "cp932", "utf-8"):
-        with suppress(UnicodeDecodeError, LookupError):
-            decoded_stdout = process.stdout.decode(encoding)
-            break
-    if not decoded_stdout:
-        decoded_stdout = process.stdout.decode(errors="replace")
-
-    process_ids: set[int] = set()
-    for line in decoded_stdout.splitlines():
-        if not line.strip() or line.startswith("INFO:"):
-            continue
-        row = next(csv.reader([line]), [])
-        with suppress(IndexError, ValueError):
-            process_ids.add(int(row[1]))
-    return process_ids
-
-
-def _terminate_excel_processes(process_ids: set[int]) -> None:
-    """Terminate specific EXCEL.EXE process IDs."""
-    for process_id in process_ids:
-        try:
-            subprocess.run(  # noqa: S603
-                ["taskkill", "/PID", str(process_id), "/T", "/F"],  # noqa: S607
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except FileNotFoundError:
-            # taskkill unavailable (e.g., not on PATH)
+        state = win32event.WaitForSingleObject(handle, 0)
+        if state == win32event.WAIT_OBJECT_0:
             return
+        if state != win32event.WAIT_TIMEOUT:
+            msg = f"Unable to check test Excel process {process_id}: {state}"
+            raise RuntimeError(msg)
+        try:
+            _stop_process_by_id(process_id)
+        except subprocess.CalledProcessError:
+            if win32event.WaitForSingleObject(handle, 0) != win32event.WAIT_OBJECT_0:
+                raise
+        if win32event.WaitForSingleObject(handle, 5000) != win32event.WAIT_OBJECT_0:
+            msg = f"Test Excel process {process_id} did not exit"
+            raise TimeoutError(msg)
+    finally:
+        handle.Close()
+
+
+def _register_test_excel(
+    parent: Connection, *, timeout: float = 15
+) -> tuple[int, _WindowsProcessHandle]:
+    """Pin the Excel process ID before allowing the worker to proceed."""
+    win32api = pytest.importorskip("win32api")
+    win32con = pytest.importorskip("win32con")
+    if not parent.poll(timeout):
+        pytest.fail("Test did not identify its Excel process before the timeout")
+    try:
+        process_id = parent.recv()
+    except EOFError:
+        pytest.fail("Test exited before identifying its Excel process")
+    if (
+        not isinstance(process_id, int)
+        or isinstance(process_id, bool)
+        or process_id <= 0
+    ):
+        msg = f"Invalid test Excel process ID: {process_id!r}"
+        raise RuntimeError(msg)
+    try:
+        # Holding the process handle prevents PID reuse until cleanup completes.
+        handle = win32api.OpenProcess(win32con.SYNCHRONIZE, False, process_id)  # noqa: FBT003
+    except OSError, win32api.error:
+        parent.send("failed")
+        raise
+    try:
+        parent.send("registered")
+    except OSError, EOFError:
+        handle.Close()
+        raise
+    return process_id, handle
+
+
+def _stop_issue107_worker(process: multiprocessing.Process) -> None:
+    """Stop only the worker process started by this test."""
+    if process.pid is None:
+        msg = "Issue107 worker has no process ID"
+        raise RuntimeError(msg)
+    try:
+        _stop_process_by_id(process.pid)
+    except subprocess.CalledProcessError:
+        if process.is_alive():
+            raise
+    process.join(timeout=5)
+    if process.is_alive():
+        msg = "Issue107 worker did not exit"
+        raise TimeoutError(msg)
+
+
+def _run_issue107_in_child(
+    target: Callable[[str, multiprocessing.Queue, Connection], None],
+    target_path: Path,
+    *,
+    timeout: float = 15,
+) -> tuple[int, str]:
+    """Run a regression test with a handle to its own Excel process."""
+    parent, child = multiprocessing.Pipe()
+    result_queue = multiprocessing.Queue()
+    process = multiprocessing.Process(
+        target=target, args=(str(target_path), result_queue, child)
+    )
+    excel_process_id = None
+    excel_handle = None
+    started = False
+    try:
+        deadline = time.monotonic() + timeout
+        process.start()
+        started = True
+        child.close()
+        excel_process_id, excel_handle = _register_test_excel(
+            parent, timeout=max(0.0, deadline - time.monotonic())
+        )
+        process.join(timeout=max(0.0, deadline - time.monotonic()))
+        if process.is_alive():
+            pytest.fail("Issue107 regression test timed out")
+        try:
+            exit_code, output = result_queue.get(timeout=10)
+        except queue.Empty:
+            pytest.fail("Issue107 regression test did not publish a result")
+        assert process.exitcode == 0, output  # noqa: S101
+        return exit_code, output
+    finally:
+        parent.close()
+        child.close()
+        try:
+            if started and excel_handle is None:
+                process.join(timeout=5)
+            if started and process.is_alive():
+                _stop_issue107_worker(process)
+        finally:
+            try:
+                if excel_handle is not None and excel_process_id is not None:
+                    _cleanup_tracked_excel(excel_process_id, excel_handle)
+            finally:
+                result_queue.close()
+                result_queue.join_thread()
+
+
+def test_tracked_excel_registers_process_from_its_window() -> None:
+    """Only the process of the Excel instance returned by the factory is registered."""
+    win32api = pytest.importorskip("win32api")
+    win32process = pytest.importorskip("win32process")
+    excel = mock.Mock()
+    excel.Hwnd = 123
+    connection = mock.Mock()
+    connection.recv.return_value = "registered"
+    handle = mock.Mock()
+    with (
+        mock.patch.object(
+            win32process, "GetWindowThreadProcessId", return_value=(12, 345)
+        ) as get_process,
+        mock.patch.object(win32api, "OpenProcess", return_value=handle),
+    ):
+        result = _tracked_excel_application(lambda: excel, connection)
+
+    assert result is excel  # noqa: S101
+    assert get_process.call_args_list == [mock.call(123), mock.call(123)]  # noqa: S101
+    connection.send.assert_called_once_with(345)
+    handle.Close.assert_called_once_with()
+    excel.Quit.assert_not_called()
+
+
+def test_tracked_excel_quits_when_registration_fails() -> None:
+    """An unregistered application is closed instead of being handed to the test."""
+    win32api = pytest.importorskip("win32api")
+    win32process = pytest.importorskip("win32process")
+    excel = mock.Mock()
+    excel.Hwnd = 123
+    connection = mock.Mock()
+    connection.recv.return_value = "failed"
+    with (
+        mock.patch.object(
+            win32process, "GetWindowThreadProcessId", return_value=(12, 345)
+        ),
+        mock.patch.object(win32api, "OpenProcess"),
+        pytest.raises(RuntimeError, match="Unable to register"),
+    ):
+        _tracked_excel_application(lambda: excel, connection)
+    excel.Quit.assert_called_once_with()
+
+
+def test_tracked_excel_rejects_changed_process() -> None:
+    """A window whose process changes is not registered for termination."""
+    win32api = pytest.importorskip("win32api")
+    win32process = pytest.importorskip("win32process")
+    excel = mock.Mock()
+    excel.Hwnd = 123
+    connection = mock.Mock()
+    handle = mock.Mock()
+    with (
+        mock.patch.object(
+            win32process,
+            "GetWindowThreadProcessId",
+            side_effect=[(12, 345), (12, 456)],
+        ),
+        mock.patch.object(win32api, "OpenProcess", return_value=handle),
+        pytest.raises(RuntimeError, match="changed before registration"),
+    ):
+        _tracked_excel_application(lambda: excel, connection)
+    connection.send.assert_not_called()
+    handle.Close.assert_called_once_with()
+    excel.Quit.assert_called_once_with()
+
+
+def test_registration_reports_process_handle_failure() -> None:
+    """A failed process handle lookup is reported to the waiting worker."""
+    win32api = pytest.importorskip("win32api")
+    parent = mock.Mock()
+    parent.poll.return_value = True
+    parent.recv.return_value = 345
+    error = win32api.error(5, "OpenProcess", "Access denied")
+    with (
+        mock.patch.object(win32api, "OpenProcess", side_effect=error),
+        pytest.raises(win32api.error),
+    ):
+        _register_test_excel(parent)
+    parent.send.assert_called_once_with("failed")
+
+
+@pytest.mark.parametrize("process_id", [None, 0, -1, True])
+def test_registration_rejects_invalid_process_id(process_id: object) -> None:
+    """Unverified or invalid IDs are never opened for cleanup."""
+    win32api = pytest.importorskip("win32api")
+    parent = mock.Mock()
+    parent.poll.return_value = True
+    parent.recv.return_value = process_id
+    with (
+        mock.patch.object(win32api, "OpenProcess") as open_process,
+        pytest.raises(RuntimeError, match="Invalid test Excel process ID"),
+    ):
+        _register_test_excel(parent)
+    open_process.assert_not_called()
+
+
+def test_cleanup_stops_only_registered_excel_process() -> None:
+    """Cleanup targets the registered PID, not unrelated Excel processes."""
+    win32event = pytest.importorskip("win32event")
+    handle = mock.Mock()
+    with (
+        mock.patch.object(
+            win32event,
+            "WaitForSingleObject",
+            side_effect=[win32event.WAIT_TIMEOUT, win32event.WAIT_OBJECT_0],
+        ),
+        mock.patch(f"{__name__}._stop_process_by_id") as stop,
+    ):
+        _cleanup_tracked_excel(345, handle)
+    stop.assert_called_once_with(345)
+    handle.Close.assert_called_once_with()
+
+
+def test_cleanup_does_not_stop_excel_that_has_exited() -> None:
+    """Already-exited processes need no termination."""
+    win32event = pytest.importorskip("win32event")
+    handle = mock.Mock()
+    with (
+        mock.patch.object(
+            win32event, "WaitForSingleObject", return_value=win32event.WAIT_OBJECT_0
+        ),
+        mock.patch(f"{__name__}._stop_process_by_id") as stop,
+    ):
+        _cleanup_tracked_excel(345, handle)
+    stop.assert_not_called()
+    handle.Close.assert_called_once_with()
+
+
+def test_cleanup_reports_excel_termination_failure() -> None:
+    """A failed termination is reported while the pinned process handle is closed."""
+    win32event = pytest.importorskip("win32event")
+    handle = mock.Mock()
+    error = subprocess.CalledProcessError(1, "Stop-Process")
+    with (
+        mock.patch.object(
+            win32event, "WaitForSingleObject", return_value=win32event.WAIT_TIMEOUT
+        ),
+        mock.patch(f"{__name__}._stop_process_by_id", side_effect=error),
+        pytest.raises(subprocess.CalledProcessError),
+    ):
+        _cleanup_tracked_excel(345, handle)
+    handle.Close.assert_called_once_with()
+
+
+def test_issue107_timeout_cleans_up_only_the_registered_process(tmp_path: Path) -> None:
+    """Timeout cleanup stops the worker and targets its registered Excel instance."""
+    win32api = pytest.importorskip("win32api")
+    parent, child = mock.Mock(), mock.Mock()
+    parent.poll.return_value = True
+    parent.recv.return_value = 345
+    process = mock.Mock()
+    process.pid = 456
+    process.is_alive.side_effect = [True, True, False]
+    handle = mock.Mock()
+    result_queue = mock.Mock()
+    with (
+        mock.patch.object(multiprocessing, "Pipe", return_value=(parent, child)),
+        mock.patch.object(multiprocessing, "Queue", return_value=result_queue),
+        mock.patch.object(multiprocessing, "Process", return_value=process),
+        mock.patch.object(win32api, "OpenProcess", return_value=handle),
+        mock.patch(f"{__name__}._stop_process_by_id") as stop,
+        mock.patch(f"{__name__}._cleanup_tracked_excel") as cleanup,
+        pytest.raises(pytest.fail.Exception, match="timed out"),
+    ):
+        _run_issue107_in_child(mock.Mock(), tmp_path)
+    stop.assert_called_once_with(456)
+    cleanup.assert_called_once_with(345, handle)
+    parent.send.assert_called_once_with("registered")
+
+
+def test_issue107_without_excel_identity_does_not_target_excel(tmp_path: Path) -> None:
+    """Without a registered Excel PID, no Excel process is targeted."""
+    parent, child = mock.Mock(), mock.Mock()
+    parent.poll.return_value = False
+    process = mock.Mock()
+    process.pid = 456
+    process.is_alive.side_effect = [True, False]
+    with (
+        mock.patch.object(multiprocessing, "Pipe", return_value=(parent, child)),
+        mock.patch.object(multiprocessing, "Queue"),
+        mock.patch.object(multiprocessing, "Process", return_value=process),
+        mock.patch(f"{__name__}._stop_process_by_id") as stop,
+        mock.patch(f"{__name__}._cleanup_tracked_excel") as cleanup,
+        pytest.raises(pytest.fail.Exception, match="did not identify"),
+    ):
+        _run_issue107_in_child(mock.Mock(), tmp_path)
+    stop.assert_called_once_with(456)
+    cleanup.assert_not_called()
+
+
+def _run_issue107_with_hanging_excel(
+    target_path: str, result_queue: multiprocessing.Queue, connection: Connection
+) -> None:
+    """Keep the test-owned Excel alive until the worker times out."""
+    _ = target_path, result_queue
+    excel = _tracked_excel_application(
+        pre_commit_vba.get_noninteractive_excel_app, connection
+    )
+    try:
+        time.sleep(60)
+    finally:
+        excel.Quit()
+
+
+@pytest.mark.skipif(DispatchEx is None, reason="pywin32 is only available on Windows")
+@pytest.mark.parametrize("timed_out", [False, True])
+def test_issue107_does_not_close_excel_started_during_test(
+    tmp_path: Path, *, timed_out: bool
+) -> None:
+    """A second Excel instance started during the regression test remains available."""
+    win32process = pytest.importorskip("win32process")
+    fixture = Path(
+        "tests",
+        "excel",
+        "fixtures",
+        "issue107",
+        "Issue107_Repro_WorkbookOpen_MsgBox.xlsm",
+    )
+    shutil.copy2(fixture, tmp_path / fixture.name)
+    register = _register_test_excel
+    unrelated_excel = None
+
+    def register_and_start_unrelated(
+        connection: Connection,
+        *,
+        timeout: float,
+    ) -> tuple[int, _WindowsProcessHandle]:
+        nonlocal unrelated_excel
+        process_id, handle = register(connection, timeout=timeout)
+        succeeded = False
+        try:
+            unrelated_excel = DispatchEx("Excel.Application")
+            unrelated_excel.Visible = False
+            unrelated_excel.DisplayAlerts = False
+            _, unrelated_pid = win32process.GetWindowThreadProcessId(
+                unrelated_excel.Hwnd
+            )
+            if unrelated_pid == process_id:
+                msg = "The two Excel applications do not have separate processes"
+                raise RuntimeError(msg)
+            succeeded = True
+            return process_id, handle
+        finally:
+            if not succeeded:
+                _cleanup_tracked_excel(process_id, handle)
+
+    try:
+        with mock.patch(
+            f"{__name__}._register_test_excel",
+            side_effect=register_and_start_unrelated,
+        ):
+            if timed_out:
+                with pytest.raises(pytest.fail.Exception, match="timed out"):
+                    _run_issue107_in_child(
+                        _run_issue107_with_hanging_excel, tmp_path, timeout=5
+                    )
+            else:
+                exit_code, output = _run_issue107_in_child(
+                    _run_check_issue107_with_cli_runner, tmp_path
+                )
+                assert exit_code == 1, output  # noqa: S101
+        assert unrelated_excel is not None  # noqa: S101
+        assert unrelated_excel.Version  # noqa: S101
+    finally:
+        if unrelated_excel is not None:
+            unrelated_excel.Quit()
+
+
+@pytest.mark.parametrize("failure", ["creation", "inspection"])
+def test_issue107_cleans_registered_excel_when_unrelated_setup_fails(
+    tmp_path: Path, failure: str
+) -> None:
+    """Unrelated Excel setup failures still clean up the registered process."""
+    win32process = pytest.importorskip("win32process")
+    handle = mock.Mock()
+    unrelated_excel = mock.Mock()
+    unrelated_excel.Hwnd = 123
+    dispatch = mock.Mock(return_value=unrelated_excel)
+    if failure == "creation":
+        dispatch.side_effect = RuntimeError("unrelated Excel setup failed")
+
+    def run_child(*_args: object, **_kwargs: object) -> tuple[int, str]:
+        _register_test_excel(mock.Mock(), timeout=5)
+        return 0, ""
+
+    with (
+        mock.patch(f"{__name__}._register_test_excel", return_value=(345, handle)),
+        mock.patch(f"{__name__}._run_issue107_in_child", side_effect=run_child),
+        mock.patch(f"{__name__}.DispatchEx", dispatch),
+        mock.patch.object(
+            win32process,
+            "GetWindowThreadProcessId",
+            side_effect=RuntimeError("unrelated Excel setup failed"),
+        ),
+        mock.patch.object(shutil, "copy2"),
+        mock.patch(f"{__name__}._cleanup_tracked_excel") as cleanup,
+        pytest.raises(RuntimeError, match="unrelated Excel setup failed"),
+    ):
+        test_issue107_does_not_close_excel_started_during_test(
+            tmp_path, timed_out=False
+        )
+
+    cleanup.assert_called_once_with(345, handle)
+    if failure == "inspection":
+        unrelated_excel.Quit.assert_called_once_with()
 
 
 class TestExcelCleanupLogging:
@@ -1543,29 +2003,11 @@ def test_extract_command_does_not_timeout_on_issue107_repro_workbook() -> None:
     )
     git_path = shutil.which("git")
     assert git_path is not None  # noqa: S101
-    excel_process_ids_before = _get_excel_process_ids()
-
-    process = None
-    result_queue = multiprocessing.Queue()
     try:
         shutil.copy2(repro_workbook, target_workbook)
-        process = multiprocessing.Process(
-            target=_run_extract_issue107_with_cli_runner,
-            args=(str(temp_root), result_queue),
+        exit_code, output = _run_issue107_in_child(
+            _run_extract_issue107_with_cli_runner, temp_root
         )
-        process.start()
-        process.join(timeout=15)
-
-        if process.is_alive():
-            process.terminate()
-            process.join(timeout=5)
-            pytest.fail("extract command timed out for Issue107 repro workbook")
-
-        try:
-            exit_code, output = result_queue.get(timeout=10)
-        except queue.Empty:
-            pytest.fail("extract command did not publish a result to the queue")
-        assert process.exitcode == 0, output  # noqa: S101
         assert exit_code == 0, output  # noqa: S101
         assert extracted_this_workbook.is_file()  # noqa: S101
     finally:
@@ -1577,12 +2019,6 @@ def test_extract_command_does_not_timeout_on_issue107_repro_workbook() -> None:
             stderr=subprocess.DEVNULL,
             cwd=Path.cwd(),
         )
-        if process is not None and process.is_alive():
-            process.terminate()
-            process.join(timeout=5)
-        _terminate_excel_processes(_get_excel_process_ids() - excel_process_ids_before)
-        result_queue.close()
-        result_queue.join_thread()
         shutil.rmtree(temp_root, ignore_errors=True)
 
 
@@ -1604,29 +2040,11 @@ def test_check_command_does_not_timeout_on_issue107_repro_workbook() -> None:
     target_workbook = Path(temp_root, repro_workbook.name)
     git_path = shutil.which("git")
     assert git_path is not None  # noqa: S101
-    excel_process_ids_before = _get_excel_process_ids()
-
-    process = None
-    result_queue = multiprocessing.Queue()
     try:
         shutil.copy2(repro_workbook, target_workbook)
-        process = multiprocessing.Process(
-            target=_run_check_issue107_with_cli_runner,
-            args=(str(temp_root), result_queue),
+        exit_code, output = _run_issue107_in_child(
+            _run_check_issue107_with_cli_runner, temp_root
         )
-        process.start()
-        process.join(timeout=15)
-
-        if process.is_alive():
-            process.terminate()
-            process.join(timeout=5)
-            pytest.fail("check command timed out for Issue107 repro workbook")
-
-        try:
-            exit_code, output = result_queue.get(timeout=10)
-        except queue.Empty:
-            pytest.fail("check command did not publish a result to the queue")
-        assert process.exitcode == 0, output  # noqa: S101
         assert exit_code == 1, output  # noqa: S101
     finally:
         relative_temp_root = temp_root.relative_to(Path.cwd())
@@ -1637,12 +2055,6 @@ def test_check_command_does_not_timeout_on_issue107_repro_workbook() -> None:
             stderr=subprocess.DEVNULL,
             cwd=Path.cwd(),
         )
-        if process is not None and process.is_alive():
-            process.terminate()
-            process.join(timeout=5)
-        _terminate_excel_processes(_get_excel_process_ids() - excel_process_ids_before)
-        result_queue.close()
-        result_queue.join_thread()
         shutil.rmtree(temp_root, ignore_errors=True)
 
 
