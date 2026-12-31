@@ -866,7 +866,7 @@ def test_issue107_does_not_close_excel_started_during_test(
             return process_id, handle
         finally:
             if not succeeded:
-                handle.Close()
+                _cleanup_tracked_excel(process_id, handle)
 
     try:
         with mock.patch(
@@ -888,6 +888,45 @@ def test_issue107_does_not_close_excel_started_during_test(
     finally:
         if unrelated_excel is not None:
             unrelated_excel.Quit()
+
+
+@pytest.mark.parametrize("failure", ["creation", "inspection"])
+def test_issue107_cleans_registered_excel_when_unrelated_setup_fails(
+    tmp_path: Path, failure: str
+) -> None:
+    """Unrelated Excel setup failures still clean up the registered process."""
+    win32process = pytest.importorskip("win32process")
+    handle = mock.Mock()
+    unrelated_excel = mock.Mock()
+    unrelated_excel.Hwnd = 123
+    dispatch = mock.Mock(return_value=unrelated_excel)
+    if failure == "creation":
+        dispatch.side_effect = RuntimeError("unrelated Excel setup failed")
+
+    def run_child(*_args: object, **_kwargs: object) -> tuple[int, str]:
+        _register_test_excel(mock.Mock(), timeout=5)
+        return 0, ""
+
+    with (
+        mock.patch(f"{__name__}._register_test_excel", return_value=(345, handle)),
+        mock.patch(f"{__name__}._run_issue107_in_child", side_effect=run_child),
+        mock.patch(f"{__name__}.DispatchEx", dispatch),
+        mock.patch.object(
+            win32process,
+            "GetWindowThreadProcessId",
+            side_effect=RuntimeError("unrelated Excel setup failed"),
+        ),
+        mock.patch.object(shutil, "copy2"),
+        mock.patch(f"{__name__}._cleanup_tracked_excel") as cleanup,
+        pytest.raises(RuntimeError, match="unrelated Excel setup failed"),
+    ):
+        test_issue107_does_not_close_excel_started_during_test(
+            tmp_path, timed_out=False
+        )
+
+    cleanup.assert_called_once_with(345, handle)
+    if failure == "inspection":
+        unrelated_excel.Quit.assert_called_once_with()
 
 
 class TestExcelCleanupLogging:
