@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Update the Excel regression tests to clean up only the Excel instance started by each test, avoiding termination of unrelated Excel processes. ([#262])  
+  Excel の回帰テストで各テストが起動した Excel インスタンスのみを終了し、無関係な Excel プロセスの終了を防止.
+- Update the locked `types-pyyaml` version from 6.0.12.20261217 to 6.0.12.20261220.  
+  ロックされた `types-pyyaml` のバージョンを 6.0.12.20261217 から 6.0.12.20261220 へ更新.
+
 ## [0.4.19] - 2026-12-30
 
 ### Changed
@@ -874,3 +879,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#245]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/245
 [#247]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/247
 [#253]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/pull/253
+[#262]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/262
