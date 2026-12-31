@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
 ## [0.4.19] - 2026-12-30
+
+### Changed
 
 - Update the `prek` badge in the English and Japanese documentation.  
   英語版と日本語版のドキュメントで `prek` バッジを更新.
