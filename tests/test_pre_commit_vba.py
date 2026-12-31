@@ -282,6 +282,91 @@ class TestHasVbaCode:
 
 
 @pytest.mark.parametrize(
+    "fixture_path",
+    [
+        Path(
+            "tests",
+            "excel",
+            "check",
+            "withoutRubberduck",
+            "WithoutRubberduckAddinReferences.xlsm",
+        ),
+        Path(
+            "tests",
+            "word",
+            "check",
+            "withoutRubberduck",
+            "WithoutRubberduckAddinReferences.docm",
+        ),
+        Path(
+            "tests",
+            "powerpoint",
+            "check",
+            "withoutRubberduck",
+            "withoutRubberduck.pptm",
+        ),
+    ],
+)
+def test_check_opens_archive_once(tmp_path: Path, fixture_path: Path) -> None:
+    """VBA and Rubberduck checks should reuse the same Office archive."""
+    shutil.copy2(fixture_path, tmp_path / fixture_path.name)
+    archives: list[ZipFile] = []
+
+    def open_archive(path: Path, mode: str = "r") -> ZipFile:
+        archive = ZipFile(path, mode)
+        archives.append(archive)
+        return archive
+
+    def get_version(
+        _path: Path, _applications: pre_commit_vba.OfficeApplications
+    ) -> str:
+        assert len(archives) == 1  # noqa: S101
+        assert archives[0].fp is None  # noqa: S101
+        return "v1.2.3"
+
+    with (
+        mock.patch.object(pre_commit_vba, "ZipFile", side_effect=open_archive) as opens,
+        mock.patch.object(
+            pre_commit_vba, "get_version_from_branch_name", return_value="1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba, "get_office_file_version", side_effect=get_version
+        ),
+    ):
+        result = runner.invoke(app, ["check", "--target-path", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output  # noqa: S101
+    assert opens.call_count == 1  # noqa: S101
+
+
+@pytest.mark.parametrize("content", ["corrupt_zip", "no_vba", "corrupt_vba"])
+def test_check_handles_invalid_or_missing_vba_data(
+    tmp_path: Path, content: str
+) -> None:
+    """Keep the existing check behavior for unusable Office and VBA data."""
+    workbook = tmp_path / "test.xlsm"
+    if content == "corrupt_zip":
+        workbook.write_bytes(b"not a zip archive")
+    else:
+        with ZipFile(workbook, "w") as archive:
+            if content == "corrupt_vba":
+                archive.writestr("xl/vbaProject.bin", b"not an OLE file")
+
+    with (
+        mock.patch.object(
+            pre_commit_vba, "get_version_from_branch_name", return_value="1.2.3"
+        ),
+        mock.patch.object(
+            pre_commit_vba, "get_office_file_version", return_value="v1.2.3"
+        ) as get_version,
+    ):
+        result = runner.invoke(app, ["check", "--target-path", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output  # noqa: S101
+    assert get_version.call_count == (1 if content == "corrupt_vba" else 0)  # noqa: S101
+
+
+@pytest.mark.parametrize(
     "office_type",
     [
         (".xlsm", "get_noninteractive_excel_app", "Workbooks", "xl/vbaProject.bin"),

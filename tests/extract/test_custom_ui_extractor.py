@@ -15,9 +15,12 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
+from unittest import mock
+from zipfile import ZipFile
 
 import pytest
 
+from src.pre_commit_vba import pre_commit_vba
 from src.pre_commit_vba.pre_commit_vba import (
     CustomUiExtractor,
     SettingsCommonFolder,
@@ -96,6 +99,34 @@ class TestCustomUiExtractor:
         CustomUiExtractor(settings)
 
         assert not settings.custom_ui_folder.exists()  # noqa: S101
+
+    @pytest.mark.parametrize(
+        "names",
+        [
+            ("customUI14.xml", "customUI.xml"),
+            ("customUI14.xml",),
+            (),
+        ],
+    )
+    def test_reads_custom_ui_files_with_one_archive_open(
+        self, tmp_path: Path, names: tuple[str, ...]
+    ) -> None:
+        """Extract each available Custom UI file without reopening the archive."""
+        workbook = tmp_path / "test.xlsm"
+        with ZipFile(workbook, "w") as archive:
+            for name in names:
+                archive.writestr(f"customUI/{name}", name.encode())
+        settings = SettingsFoldersHandleOffice(
+            SettingsCommonFolder(workbook, ".VBA"), "", "customUI", ""
+        )
+
+        with mock.patch.object(pre_commit_vba, "ZipFile", wraps=ZipFile) as opens:
+            CustomUiExtractor(settings)
+
+        assert opens.call_count == 1  # noqa: S101
+        assert settings.custom_ui_folder.exists() == bool(names)  # noqa: S101
+        for name in names:
+            assert (settings.custom_ui_folder / name).read_bytes() == name.encode()  # noqa: S101
 
     def test_logs_japanese_workbook_filename_without_mojibake(
         self, caplog: pytest.LogCaptureFixture

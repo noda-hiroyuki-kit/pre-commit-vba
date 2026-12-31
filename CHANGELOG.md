@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reduce repeated ZIP opens during Custom UI extraction and VBA reference checks. ([#264])  
+  Custom UI の抽出と VBA 参照の確認で ZIP を繰り返し開く回数を削減.
 - Reuse Office applications when processing multiple files to speed up `extract` and `check`. ([#260])  
   複数ファイルの処理時に Office アプリケーションを再利用し, `extract` と `check` を高速化.
 - Update the Excel regression tests to clean up only the Excel instance started by each test, avoiding termination of unrelated Excel processes. ([#262])  
@@ -817,6 +819,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.1.0]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.0.2...v0.1.0
 [0.0.2]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/releases/tag/v0.0.1
+[#264]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/264
 [#260]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/260
 [#139]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/139
 [#121]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/issues/121
