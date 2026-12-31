@@ -19,7 +19,7 @@ import subprocess
 import sys
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterable
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from dataclasses import dataclass
 from logging import INFO, basicConfig, getLogger
 from pathlib import Path
@@ -425,10 +425,14 @@ def get_vba_project_path(office_file_path: Path) -> str:
     return "xl/vbaProject.bin"
 
 
-def has_vba_code(office_file_path: Path) -> bool:
+def has_vba_code(office_file_path: Path, *, archive: ZipFile | None = None) -> bool:
     """Check if an Office document contains VBA code."""
     try:
-        with ZipFile(office_file_path, "r") as zip_ref:
+        with (
+            nullcontext(archive)
+            if archive is not None
+            else ZipFile(office_file_path, "r")
+        ) as zip_ref:
             zip_ref.getinfo(get_vba_project_path(office_file_path))
     except KeyError, OSError, BadZipFile:
         return False
@@ -666,13 +670,13 @@ class CustomUiExtractor:
         self.__extract_custom_ui_files()
 
     def __extract_custom_ui_files(self) -> None:
-        self.__extract_custom_ui_file("customUI/customUI14.xml")
-        self.__extract_custom_ui_file("customUI/customUI.xml")
+        with ZipFile(self.__settings.office_file_path, "r") as zip_ref:
+            self.__extract_custom_ui_file(zip_ref, "customUI/customUI14.xml")
+            self.__extract_custom_ui_file(zip_ref, "customUI/customUI.xml")
 
-    def __extract_custom_ui_file(self, full_item_name: str) -> None:
+    def __extract_custom_ui_file(self, zip_ref: ZipFile, full_item_name: str) -> None:
         try:
-            with ZipFile(self.__settings.office_file_path, "r") as zip_ref:
-                file_data = zip_ref.read(full_item_name)
+            file_data = zip_ref.read(full_item_name)
             self.__settings.custom_ui_folder.mkdir(parents=True, exist_ok=True)
             with Path(self.__settings.custom_ui_folder, Path(full_item_name).name).open(
                 mode="wb",
@@ -1136,10 +1140,14 @@ def decompress_stream(compressed_container: bytes | bytearray) -> bytes:
     return bytes(decompressed)
 
 
-def has_rubberduck_addin_references(office_file_path: Path) -> bool:
+def has_rubberduck_addin_references(
+    office_file_path: Path, *, archive: ZipFile | None = None
+) -> bool:
     """Check whether the office file includes active Rubberduck reference metadata."""
     try:
-        with ZipFile(office_file_path) as zip_ref:
+        with (
+            nullcontext(archive) if archive is not None else ZipFile(office_file_path)
+        ) as zip_ref:
             project_bin = zip_ref.read(get_vba_project_path(office_file_path))
         with olefile.OleFileIO(project_bin) as ole:
             compressed_dir = ole.openstream(["VBA", "dir"]).read()
@@ -1147,6 +1155,19 @@ def has_rubberduck_addin_references(office_file_path: Path) -> bool:
     except BadZipFile, KeyError, OSError, ValueError, IndexError, OLE_FILE_ERROR:
         return False
     return bool(re.search(rb"rubberduck\.x(32|64)\.tlb", directory, re.IGNORECASE))
+
+
+def _inspect_vba_and_rubberduck(office_file_path: Path) -> tuple[bool, bool]:
+    """Check VBA presence and Rubberduck references with one ZIP open."""
+    try:
+        with ZipFile(office_file_path, "r") as archive:
+            if not has_vba_code(office_file_path, archive=archive):
+                return False, False
+            return True, has_rubberduck_addin_references(
+                office_file_path, archive=archive
+            )
+    except BadZipFile, OSError:
+        return False, False
 
 
 def configure_log_stream_encoding() -> None:
@@ -1293,10 +1314,11 @@ def check(
                     continue
                 if not is_office_file(office_file_path):
                     continue
-                if not has_vba_code(office_file_path):
+                has_vba, has_rubberduck = _inspect_vba_and_rubberduck(office_file_path)
+                if not has_vba:
                     continue
                 exist_office_file = True
-                if has_rubberduck_addin_references(office_file_path):
+                if has_rubberduck:
                     logger.error(
                         "Rubberduck Add-in reference detected: %s", office_file_path
                     )
