@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.20] - 2027-01-01
+
 ### Changed
 
 - Reduce repeated ZIP opens during Custom UI extraction and VBA reference checks. ([#264])  
@@ -776,7 +778,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Release as first version
 
-[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.19...HEAD
+[unreleased]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.20...HEAD
+[0.4.20]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.19...v0.4.20
 [0.4.19]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.18...v0.4.19
 [0.4.18]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.17...v0.4.18
 [0.4.17]: https://github.com/noda-hiroyuki-kit/pre-commit-vba/compare/v0.4.16...v0.4.17
